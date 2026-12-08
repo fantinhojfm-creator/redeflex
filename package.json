@@ -1,0 +1,14 @@
+{
+  "name": "central-pos-redeflex",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Central POS — logística e controle de estoque de POS (Redeflex), site estático na Vercel com Supabase.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/gerar-config.mjs",
+    "dev": "node scripts/gerar-config.mjs && npx --yes serve public -l 3000"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
