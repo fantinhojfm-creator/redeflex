@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central POS | Redeflex</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23AE1921%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2216%22 fill=%22white%22 text-anchor=%22middle%22%3ECP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: corporativa Redeflex: profissional, objetiva, organizada
+   IDEA: a etiqueta de bancada do laboratório: série, modelo, estado
+   PICTURE: o painel do dia (recebimento, produção, expedição) e as tabelas de trabalho
+   COLOUR and TYPE: paleta oficial do site redeflex.com.br (vermelho #AE1921, grafite #1B1C1E, branco #FEFEFE, lima #CEDC2D); Inter no lugar das fontes proprietárias
+   LAYOUT: cabeçalho branco com o logotipo oficial, conteúdo até 1240px, tabelas que empilham no celular */
+:root{color-scheme:light dark;--rf:#AE1921;--rf2:#6E0E13;--rf3:#8B141A;--lime:#CEDC2D;--bg:light-dark(#FEFEFE,#121314);--ink:light-dark(#1B1C1E,#eeeeef);--mute:light-dark(#545556,#a3a4a6);--line:light-dark(#D4D5D5,#2c2d30);--soft:light-dark(#F6F6F6,#1c1d20);--tint:light-dark(#F9EDEE,#2a1416);--red:light-dark(#AE1921,#ff8a8f);--amb:light-dark(#7a5b00,#ffd27a);--acc:light-dark(#AE1921,#ff8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button.pri{background:var(--rf);color:#FEFEFE;border-color:var(--rf)}button.pri:hover{background:var(--rf2)}
+button.danger{color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:#FEFEFE;color:#1B1C1E;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--rf);color-scheme:light}
+.top{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;color:#1B1C1E;text-decoration:none;min-height:44px}
+.logo{width:162px;height:auto;aspect-ratio:162/24;display:block;flex:none}
+.brand span{font-weight:600;font-size:15px;color:#545556;border-left:1px solid #D4D5D5;padding-left:14px;white-space:nowrap}
+@media(max-width:600px){.logo{width:132px}}
+.top .sp{flex:1}
+button.brand{background:none;border:0;padding:4px 6px;margin-left:-6px;gap:10px;color:#1B1C1E}
+button.brand:hover{background:#F6F6F6}
+.ib{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #D4D5D5;border-radius:8px;background:#FEFEFE;color:#1B1C1E;text-decoration:none;font-weight:600;font-size:14px}
+.ib:hover{border-color:#AE1921;color:#AE1921}
+kbd{font:600 11.5px Inter,sans-serif;background:#F6F6F6;border:1px solid #D4D5D5;border-radius:5px;padding:2px 6px;color:#545556}
+.who{font-size:13px;color:#545556;white-space:nowrap}
+@media(max-width:700px){.hide-s,.who,.brand span{display:none}}
+#scrim{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:15;display:none}body.menu-on #scrim{display:block}
+#side{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);background:#1B1C1E;color:#d9dadb;z-index:16;overflow-y:auto;display:flex;flex-direction:column;box-shadow:8px 0 30px rgb(0 0 0/.3)}
+#side[hidden]{display:none}
+.slogo{background:#FEFEFE;border:0;border-bottom:3px solid #AE1921;border-radius:0;padding:14px 18px;display:flex;align-items:center;min-height:62px;cursor:pointer}
+.sicons{display:flex;border-bottom:1px solid #2e2f32}
+.sicons a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;color:#d9dadb;text-decoration:none;font-size:11.5px}
+.sicons a:hover,.sicons a[aria-current]{color:#fff;background:#AE1921}
+.sq{display:grid;gap:6px;padding:14px 16px;border-bottom:1px solid #2e2f32;font-size:12.5px;color:#a3a4a6}
+.sq select,.sq input{background:#FEFEFE;color:#1B1C1E;min-height:40px;font-size:15px}
+.smenu{display:grid;padding:8px 0}
+.smenu a,.smenu button{display:flex;align-items:center;min-height:42px;padding:8px 20px;color:#d9dadb;text-decoration:none;font-size:14.5px;font-weight:500;background:none;border:0;border-radius:0;width:100%;text-align:left}
+.smenu a:hover,.smenu button:hover{color:#fff;background:#26272a}
+.smenu a[aria-current]{color:#fff;box-shadow:inset 4px 0 0 #AE1921;background:#26272a}
+.smenu button::after{content:"›";margin-left:auto;transition:transform .15s}.grp.open>button::after{transform:rotate(90deg)}
+.grp .sub{display:grid}.grp:not(.open) .sub{display:none}.sub a{padding-left:36px;font-size:13.5px;color:#b9babc}
+.sver{margin-top:auto;padding:14px 20px;font-size:12px;color:#7d7e80}
+[hidden]{display:none!important}
+.fal{display:grid;gap:2px;max-height:50vh;overflow:auto}
+.fa{padding:10px 12px;border-radius:8px;cursor:pointer}.fa:hover,.fa.on{background:var(--tint);color:var(--red)}
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:14px}
+.pager button{min-height:36px;padding:4px 12px}.pager button[aria-pressed=true]{background:var(--rf);color:#FEFEFE;border-color:var(--rf)}.pager .sp{flex:1}
+#conn{font-size:13px;padding:8px max(4vw,16px);background:var(--soft);color:var(--mute);display:none}
+#conn.on{display:block}
+</style>
+<header>
+ <div class="wrap top">
+  <button class="brand" id="mb" aria-expanded="false" aria-controls="side" title="Abrir ou fechar o menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="logo" viewBox="0 0 162 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Redeflex">
+<g id="logo" clip-path="url(#rfclip)">
+<path id="Vector" d="M47.1144 0.160567C49.8848 0.0616984 55.7071 -0.0576982 58.1673 0.648466C67.5317 3.33608 63.9132 17.7028 57.0798 21.5356C55.6069 22.4361 53.9406 22.9331 52.2361 23.1476C50.5026 23.3657 46.6943 23.5233 45.0843 23.1767C44.5387 23.0593 44.0168 22.8391 43.5769 22.4924C42.9458 21.995 42.4528 21.1739 42.3678 20.3691C42.1826 18.6145 44.1981 9.7574 44.6563 7.41628C45.0315 5.49979 45.2819 3.50932 45.7555 1.62C45.8459 1.25903 45.9768 0.813578 46.2225 0.52659C46.4773 0.228992 46.7474 0.195573 47.1144 0.160567ZM55.2631 18.1782C57.779 16.4577 58.574 14.2817 59.0992 11.5425C60.334 5.10104 56.9493 3.76279 51.2572 4.15817C50.8453 4.18673 50.264 4.15598 49.8192 4.19079C49.6251 4.45259 49.5015 4.70041 49.415 5.01407C49.0106 6.48074 46.7708 17.6567 46.9321 18.7583C46.9552 18.9155 47.0507 18.9916 47.1782 19.0824C47.9332 19.621 51.7742 19.3046 52.7287 19.1152C53.6113 18.9401 54.4937 18.6532 55.2631 18.1782Z" fill="#8B141A"/>
+<path id="Vector_2" d="M5.90207 0.159692C7.75018 0.109712 9.67467 0.134503 11.5282 0.14918C13.2644 0.162766 15.305 -0.0118671 16.9855 0.361098C22.9008 1.67396 22.5427 8.67988 18.8799 12.2244C18.1069 12.7855 17.2395 13.4947 16.3626 13.8998C14.8428 14.6019 15.7864 17.0683 16.4212 18.2495C17.1285 19.566 18.8765 19.6287 20.2397 19.9009C20.1724 20.5125 19.7503 23.1022 19.4317 23.3672C18.2804 24.325 14.7715 22.5552 13.9655 21.9057L13.9283 21.867C11.8332 19.6828 11.3384 17.6967 11.4021 14.7832C10.3816 14.8095 6.9159 14.5505 6.2083 14.9739C5.79701 15.2199 4.59887 22.2466 4.36952 23.247C3.54496 23.3356 1.05344 23.4655 0.407242 23.0237C-0.0634653 21.6818 4.1479 3.8824 4.41733 1.1574C4.4961 0.360106 5.20836 0.210564 5.90207 0.159692ZM15.1975 10.3443C16.9278 9.09191 17.9505 6.81247 16.5797 4.91671C16.4718 4.77054 16.358 4.62883 16.2386 4.49208C14.6593 3.98068 10.2221 4.10434 8.46929 4.2036C8.32108 4.347 8.11047 4.61366 8.07476 4.80614C7.9208 5.63527 6.83337 10.0422 7.08901 10.5786C7.82279 11.0573 13.1817 10.8569 14.3346 10.6823C14.5587 10.6484 14.9784 10.4529 15.1975 10.3443Z" fill="#8B141A"/>
+<path id="Vector_3" d="M69.2319 0.159988C74.192 -0.0189084 79.4358 0.230197 84.4156 0.19777C85.9989 0.187358 84.614 3.88637 84.4166 3.95906C82.6866 4.59868 73.0049 3.68337 71.8869 4.40253C71.381 5.08698 71.1021 7.84628 70.8709 8.85897C70.8022 9.15945 71.2633 9.54084 71.5174 9.74354C72.7359 9.7601 81.397 9.61343 81.8711 9.93007C82.0616 10.6418 81.4565 12.882 81.2363 13.6704C78.5755 13.9081 73.0547 13.461 70.1738 13.8134C69.9667 13.8388 69.8441 14.2827 69.7653 14.5002C69.4868 15.5645 68.8981 17.8558 69.1061 18.8765C69.229 19.4793 72.3531 19.3141 72.8939 19.3117L78.6709 19.2763C79.2909 19.2721 81.5329 19.1106 81.8652 19.6423C82.1816 20.1497 81.6837 22.8697 81.2154 23.1958C80.0478 23.4284 76.3408 23.3479 75.0766 23.3083C73.0385 23.2446 67.9623 23.6724 66.4202 22.6329C65.4741 22.0018 64.8253 21.0133 64.6228 19.8944C64.5509 19.5089 64.5411 19.1143 64.5937 18.7255C64.8518 16.8816 67.8844 1.09285 68.2696 0.574108C68.5112 0.248941 68.8604 0.208183 69.2319 0.159988Z" fill="#8B141A"/>
+<path id="Vector_4" d="M124.771 0.164376C127.575 0.0374426 130.434 0.153468 133.243 0.160112C135.275 0.164872 137.333 0.0428978 139.359 0.130958C139.674 0.144643 140.018 0.171219 140.301 0.320861C140.504 0.427366 140.653 0.591784 140.711 0.814413C140.833 1.27355 140.423 3.26194 140.16 3.68181C140.026 3.89542 139.871 4.01531 139.626 4.08244C138.898 4.28236 137.931 4.17854 137.174 4.17546C135.474 4.16852 129.033 3.93439 127.871 4.23258C127.625 4.29565 127.434 4.35277 127.305 4.5879C126.971 5.19866 126.334 8.50477 126.518 9.16155C126.571 9.34799 126.631 9.48394 126.817 9.56893C128.363 10.2721 136.067 9.24783 137.238 9.93545C137.336 9.99366 137.371 10.0272 137.4 10.1403C137.549 10.736 137.135 12.9194 136.802 13.4331C136.329 14.1594 127.284 13.3857 125.878 13.7438C125.577 13.8206 125.446 14.0674 125.304 14.3212C125.135 15.2023 124.272 18.4531 124.824 19.0843C126.539 19.8994 136.483 18.6316 137.446 19.6921C137.683 20.4865 137.195 22.3341 136.985 23.189C136.936 23.1974 136.886 23.2048 136.836 23.2114C135.057 23.4457 132.048 23.3479 130.134 23.3104C127.946 23.2676 123.547 23.7935 121.749 22.4658C120.143 21.2802 119.895 19.4858 120.324 17.6965C120.644 16.3707 120.823 14.8913 121.129 13.5476C121.935 9.53987 122.648 5.51044 123.49 1.51066C123.69 0.557274 123.805 0.283673 124.771 0.164376Z" fill="#8B141A"/>
+<path id="Vector_5" d="M27.3036 0.162649C30.4873 0.0971004 33.7274 0.156699 36.9403 0.143411C38.8939 0.210349 41.0203 -0.00504095 42.94 0.296028C43.9031 0.447059 42.916 3.51428 42.733 4.06614C40.6065 4.28897 31.052 3.91838 30.0415 4.39438C29.7481 4.84251 28.8793 8.88157 29.2453 9.34636C29.7154 9.94314 32.4778 9.72875 33.2517 9.76068C35.4934 9.8533 37.9438 9.58872 40.1658 9.80669C40.1349 10.4768 39.8495 13.5807 39.0803 13.6451C35.5813 13.9383 31.9394 13.4507 28.4424 13.7953C28.2151 13.8177 28.0913 14.1238 28.0093 14.2891C27.7992 15.2307 27.0601 18.0284 27.303 18.8652C28.0396 19.8691 37.7589 18.9227 39.5335 19.3545C39.7612 19.41 39.9417 19.4573 40.0636 19.6716C40.4734 20.3928 39.8589 22.3906 39.6573 23.1825C37.8925 23.5221 34.6487 23.3083 32.7582 23.3073C30.7037 23.3063 28.4676 23.4802 26.4297 23.2435C25.8406 23.1751 25.308 23.029 24.791 22.7307C23.8452 22.1848 23.2231 21.3205 22.9453 20.2687C22.8197 19.7931 22.7729 19.3161 22.8281 18.8267C23.0463 16.8948 26.0108 1.33301 26.4467 0.632599C26.6433 0.316556 26.9613 0.236429 27.3036 0.162649Z" fill="#8B141A"/>
+<path id="Vector_6" d="M157.571 0.201649C158.428 0.115176 161.154 -0.0544981 161.731 0.487843C161.783 0.751031 161.563 1.20878 161.422 1.43449C159.26 4.90095 156.736 8.22481 154.577 11.6867C156.004 14.7586 156.913 18.6972 158.24 21.878C158.403 22.2691 158.58 22.7379 158.36 23.1056C158.065 23.2961 157.699 23.2831 157.344 23.3062L154.04 23.3138C153.865 22.9556 153.722 22.599 153.593 22.2222C152.54 19.1331 151.347 16.0603 150.375 12.9458C148.887 15.1331 147.418 17.3327 145.967 19.5442C145.329 20.5041 144.12 22.4105 143.4 23.2208C142.628 23.3178 139.55 23.5357 139.059 22.9315C139.024 22.1167 145.452 13.1986 146.391 11.5318C146.151 11.0316 145.428 9.12673 145.301 8.64518C144.938 7.26448 142.317 1.24597 142.615 0.383817C142.868 0.162874 143.167 0.182113 143.504 0.160792C144.329 0.141355 146.355 0.00569483 146.997 0.308153C147.534 0.927943 150.431 9.14726 150.73 10.3315C152.194 7.95558 153.917 5.63548 155.428 3.28245C156.072 2.28018 156.831 1.12767 157.571 0.201649Z" fill="#8B141A"/>
+<path id="Vector_7" d="M95.5024 0.163906C96.2692 0.090324 98.9387 0.12642 99.8702 0.138816C103.998 0.193457 107.011 -0.894598 104.416 4.37075C104.189 4.83137 96.6651 4.2569 94.7912 4.68451C94.1751 4.82582 93.5948 5.09387 93.0889 5.4715C90.9789 7.0298 90.8261 8.90216 90.4789 11.2395C91.1217 11.0632 92.4331 10.7219 93.0274 10.7179C94.5203 10.7079 100.754 10.4485 101.641 10.8637C101.79 11.024 101.841 11.169 101.849 11.3869C101.871 12.0101 101.459 14.3625 101.041 14.7873C100.518 15.3176 95.0977 15.0595 94.0541 15.0603C88.8649 15.0776 89.466 19.8688 88.2449 23.2311C87.6239 23.302 84.7193 23.5575 84.141 22.9603C84.014 22.7525 84.013 22.3382 84.0487 22.1233C84.8741 17.2732 85.0834 14.0153 89.9581 11.4737C89.0931 11.5438 86.7698 11.7375 86.1051 11.2362C86.0238 11.1122 85.9087 10.8994 85.9216 10.747C86.4424 4.87055 89.2101 0.633261 95.5024 0.163906Z" fill="#8B141A"/>
+<path id="Vector_8" d="M108.818 0.168762C113.019 0.0281443 112.312 0.35103 111.575 4.13294L110.002 12.1047C109.708 13.6042 108.402 17.96 109.964 18.9523C111.403 19.8664 117.003 18.8213 118.206 19.4343C118.542 20.1224 118.049 22.3239 117.717 23.0219C117.602 23.2625 117.256 23.2582 117.02 23.2966L111.784 23.3209C110.096 23.3269 108.195 23.49 106.693 22.6027C105.654 21.99 104.909 20.9823 104.627 19.81C104.48 19.2349 104.44 18.6377 104.511 18.0483C104.722 16.1275 107.639 1.08585 108.026 0.439388C108.311 0.210115 108.462 0.211999 108.818 0.168762Z" fill="#8B141A"/>
+</g>
+<defs>
+<clipPath id="rfclip">
+<rect width="162" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg><span>Central POS</span></button>
+  <span class="sp"></span>
+  <button class="ib" id="fa" title="Pesquisar telas (Ctrl+Shift+A)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="hide-s">Pesquisar</span><kbd class="hide-s">Ctrl+Shift+A</kbd></button>
+  <a class="ib" href="#rm-nova" data-perm="rem" title="Criar Ordem de Remessa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+  <span id="who" class="who"></span>
+ </div>
+</header>
+<div id="scrim"></div>
+<aside id="side" hidden aria-label="Menu">
+ <button class="slogo" id="sclose" title="Fechar o menu"><svg class="logo" style="width:150px" viewBox="0 0 162 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Redeflex">
+<g  clip-path="url(#rfclip2)">
+<path id="Vector" d="M47.1144 0.160567C49.8848 0.0616984 55.7071 -0.0576982 58.1673 0.648466C67.5317 3.33608 63.9132 17.7028 57.0798 21.5356C55.6069 22.4361 53.9406 22.9331 52.2361 23.1476C50.5026 23.3657 46.6943 23.5233 45.0843 23.1767C44.5387 23.0593 44.0168 22.8391 43.5769 22.4924C42.9458 21.995 42.4528 21.1739 42.3678 20.3691C42.1826 18.6145 44.1981 9.7574 44.6563 7.41628C45.0315 5.49979 45.2819 3.50932 45.7555 1.62C45.8459 1.25903 45.9768 0.813578 46.2225 0.52659C46.4773 0.228992 46.7474 0.195573 47.1144 0.160567ZM55.2631 18.1782C57.779 16.4577 58.574 14.2817 59.0992 11.5425C60.334 5.10104 56.9493 3.76279 51.2572 4.15817C50.8453 4.18673 50.264 4.15598 49.8192 4.19079C49.6251 4.45259 49.5015 4.70041 49.415 5.01407C49.0106 6.48074 46.7708 17.6567 46.9321 18.7583C46.9552 18.9155 47.0507 18.9916 47.1782 19.0824C47.9332 19.621 51.7742 19.3046 52.7287 19.1152C53.6113 18.9401 54.4937 18.6532 55.2631 18.1782Z" fill="#8B141A"/>
+<path id="Vector_2" d="M5.90207 0.159692C7.75018 0.109712 9.67467 0.134503 11.5282 0.14918C13.2644 0.162766 15.305 -0.0118671 16.9855 0.361098C22.9008 1.67396 22.5427 8.67988 18.8799 12.2244C18.1069 12.7855 17.2395 13.4947 16.3626 13.8998C14.8428 14.6019 15.7864 17.0683 16.4212 18.2495C17.1285 19.566 18.8765 19.6287 20.2397 19.9009C20.1724 20.5125 19.7503 23.1022 19.4317 23.3672C18.2804 24.325 14.7715 22.5552 13.9655 21.9057L13.9283 21.867C11.8332 19.6828 11.3384 17.6967 11.4021 14.7832C10.3816 14.8095 6.9159 14.5505 6.2083 14.9739C5.79701 15.2199 4.59887 22.2466 4.36952 23.247C3.54496 23.3356 1.05344 23.4655 0.407242 23.0237C-0.0634653 21.6818 4.1479 3.8824 4.41733 1.1574C4.4961 0.360106 5.20836 0.210564 5.90207 0.159692ZM15.1975 10.3443C16.9278 9.09191 17.9505 6.81247 16.5797 4.91671C16.4718 4.77054 16.358 4.62883 16.2386 4.49208C14.6593 3.98068 10.2221 4.10434 8.46929 4.2036C8.32108 4.347 8.11047 4.61366 8.07476 4.80614C7.9208 5.63527 6.83337 10.0422 7.08901 10.5786C7.82279 11.0573 13.1817 10.8569 14.3346 10.6823C14.5587 10.6484 14.9784 10.4529 15.1975 10.3443Z" fill="#8B141A"/>
+<path id="Vector_3" d="M69.2319 0.159988C74.192 -0.0189084 79.4358 0.230197 84.4156 0.19777C85.9989 0.187358 84.614 3.88637 84.4166 3.95906C82.6866 4.59868 73.0049 3.68337 71.8869 4.40253C71.381 5.08698 71.1021 7.84628 70.8709 8.85897C70.8022 9.15945 71.2633 9.54084 71.5174 9.74354C72.7359 9.7601 81.397 9.61343 81.8711 9.93007C82.0616 10.6418 81.4565 12.882 81.2363 13.6704C78.5755 13.9081 73.0547 13.461 70.1738 13.8134C69.9667 13.8388 69.8441 14.2827 69.7653 14.5002C69.4868 15.5645 68.8981 17.8558 69.1061 18.8765C69.229 19.4793 72.3531 19.3141 72.8939 19.3117L78.6709 19.2763C79.2909 19.2721 81.5329 19.1106 81.8652 19.6423C82.1816 20.1497 81.6837 22.8697 81.2154 23.1958C80.0478 23.4284 76.3408 23.3479 75.0766 23.3083C73.0385 23.2446 67.9623 23.6724 66.4202 22.6329C65.4741 22.0018 64.8253 21.0133 64.6228 19.8944C64.5509 19.5089 64.5411 19.1143 64.5937 18.7255C64.8518 16.8816 67.8844 1.09285 68.2696 0.574108C68.5112 0.248941 68.8604 0.208183 69.2319 0.159988Z" fill="#8B141A"/>
+<path id="Vector_4" d="M124.771 0.164376C127.575 0.0374426 130.434 0.153468 133.243 0.160112C135.275 0.164872 137.333 0.0428978 139.359 0.130958C139.674 0.144643 140.018 0.171219 140.301 0.320861C140.504 0.427366 140.653 0.591784 140.711 0.814413C140.833 1.27355 140.423 3.26194 140.16 3.68181C140.026 3.89542 139.871 4.01531 139.626 4.08244C138.898 4.28236 137.931 4.17854 137.174 4.17546C135.474 4.16852 129.033 3.93439 127.871 4.23258C127.625 4.29565 127.434 4.35277 127.305 4.5879C126.971 5.19866 126.334 8.50477 126.518 9.16155C126.571 9.34799 126.631 9.48394 126.817 9.56893C128.363 10.2721 136.067 9.24783 137.238 9.93545C137.336 9.99366 137.371 10.0272 137.4 10.1403C137.549 10.736 137.135 12.9194 136.802 13.4331C136.329 14.1594 127.284 13.3857 125.878 13.7438C125.577 13.8206 125.446 14.0674 125.304 14.3212C125.135 15.2023 124.272 18.4531 124.824 19.0843C126.539 19.8994 136.483 18.6316 137.446 19.6921C137.683 20.4865 137.195 22.3341 136.985 23.189C136.936 23.1974 136.886 23.2048 136.836 23.2114C135.057 23.4457 132.048 23.3479 130.134 23.3104C127.946 23.2676 123.547 23.7935 121.749 22.4658C120.143 21.2802 119.895 19.4858 120.324 17.6965C120.644 16.3707 120.823 14.8913 121.129 13.5476C121.935 9.53987 122.648 5.51044 123.49 1.51066C123.69 0.557274 123.805 0.283673 124.771 0.164376Z" fill="#8B141A"/>
+<path id="Vector_5" d="M27.3036 0.162649C30.4873 0.0971004 33.7274 0.156699 36.9403 0.143411C38.8939 0.210349 41.0203 -0.00504095 42.94 0.296028C43.9031 0.447059 42.916 3.51428 42.733 4.06614C40.6065 4.28897 31.052 3.91838 30.0415 4.39438C29.7481 4.84251 28.8793 8.88157 29.2453 9.34636C29.7154 9.94314 32.4778 9.72875 33.2517 9.76068C35.4934 9.8533 37.9438 9.58872 40.1658 9.80669C40.1349 10.4768 39.8495 13.5807 39.0803 13.6451C35.5813 13.9383 31.9394 13.4507 28.4424 13.7953C28.2151 13.8177 28.0913 14.1238 28.0093 14.2891C27.7992 15.2307 27.0601 18.0284 27.303 18.8652C28.0396 19.8691 37.7589 18.9227 39.5335 19.3545C39.7612 19.41 39.9417 19.4573 40.0636 19.6716C40.4734 20.3928 39.8589 22.3906 39.6573 23.1825C37.8925 23.5221 34.6487 23.3083 32.7582 23.3073C30.7037 23.3063 28.4676 23.4802 26.4297 23.2435C25.8406 23.1751 25.308 23.029 24.791 22.7307C23.8452 22.1848 23.2231 21.3205 22.9453 20.2687C22.8197 19.7931 22.7729 19.3161 22.8281 18.8267C23.0463 16.8948 26.0108 1.33301 26.4467 0.632599C26.6433 0.316556 26.9613 0.236429 27.3036 0.162649Z" fill="#8B141A"/>
+<path id="Vector_6" d="M157.571 0.201649C158.428 0.115176 161.154 -0.0544981 161.731 0.487843C161.783 0.751031 161.563 1.20878 161.422 1.43449C159.26 4.90095 156.736 8.22481 154.577 11.6867C156.004 14.7586 156.913 18.6972 158.24 21.878C158.403 22.2691 158.58 22.7379 158.36 23.1056C158.065 23.2961 157.699 23.2831 157.344 23.3062L154.04 23.3138C153.865 22.9556 153.722 22.599 153.593 22.2222C152.54 19.1331 151.347 16.0603 150.375 12.9458C148.887 15.1331 147.418 17.3327 145.967 19.5442C145.329 20.5041 144.12 22.4105 143.4 23.2208C142.628 23.3178 139.55 23.5357 139.059 22.9315C139.024 22.1167 145.452 13.1986 146.391 11.5318C146.151 11.0316 145.428 9.12673 145.301 8.64518C144.938 7.26448 142.317 1.24597 142.615 0.383817C142.868 0.162874 143.167 0.182113 143.504 0.160792C144.329 0.141355 146.355 0.00569483 146.997 0.308153C147.534 0.927943 150.431 9.14726 150.73 10.3315C152.194 7.95558 153.917 5.63548 155.428 3.28245C156.072 2.28018 156.831 1.12767 157.571 0.201649Z" fill="#8B141A"/>
+<path id="Vector_7" d="M95.5024 0.163906C96.2692 0.090324 98.9387 0.12642 99.8702 0.138816C103.998 0.193457 107.011 -0.894598 104.416 4.37075C104.189 4.83137 96.6651 4.2569 94.7912 4.68451C94.1751 4.82582 93.5948 5.09387 93.0889 5.4715C90.9789 7.0298 90.8261 8.90216 90.4789 11.2395C91.1217 11.0632 92.4331 10.7219 93.0274 10.7179C94.5203 10.7079 100.754 10.4485 101.641 10.8637C101.79 11.024 101.841 11.169 101.849 11.3869C101.871 12.0101 101.459 14.3625 101.041 14.7873C100.518 15.3176 95.0977 15.0595 94.0541 15.0603C88.8649 15.0776 89.466 19.8688 88.2449 23.2311C87.6239 23.302 84.7193 23.5575 84.141 22.9603C84.014 22.7525 84.013 22.3382 84.0487 22.1233C84.8741 17.2732 85.0834 14.0153 89.9581 11.4737C89.0931 11.5438 86.7698 11.7375 86.1051 11.2362C86.0238 11.1122 85.9087 10.8994 85.9216 10.747C86.4424 4.87055 89.2101 0.633261 95.5024 0.163906Z" fill="#8B141A"/>
+<path id="Vector_8" d="M108.818 0.168762C113.019 0.0281443 112.312 0.35103 111.575 4.13294L110.002 12.1047C109.708 13.6042 108.402 17.96 109.964 18.9523C111.403 19.8664 117.003 18.8213 118.206 19.4343C118.542 20.1224 118.049 22.3239 117.717 23.0219C117.602 23.2625 117.256 23.2582 117.02 23.2966L111.784 23.3209C110.096 23.3269 108.195 23.49 106.693 22.6027C105.654 21.99 104.909 20.9823 104.627 19.81C104.48 19.2349 104.44 18.6377 104.511 18.0483C104.722 16.1275 107.639 1.08585 108.026 0.439388C108.311 0.210115 108.462 0.211999 108.818 0.168762Z" fill="#8B141A"/>
+</g>
+<defs>
+<clipPath id="rfclip2">
+<rect width="162" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg></button>
+ <div class="sicons"><a href="#usuarios" data-perm="usr" title="Usuários e permissões"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg><span>Usuários</span></a><a href="#cadastros" title="Cadastros"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-5-5z" transform="translate(-2 0)"/></svg><span>Cadastros</span></a></div>
+ <form id="qs" class="sq"><label for="qsi">Entre com um código de Ordem de Remessa ou um número de série:</label><select id="qst" aria-label="Tipo de busca"><option value="rem">Ordem de Remessa</option><option value="ser">Número de Série</option></select><input id="qsi" autocomplete="off"></form>
+ <nav class="smenu">
+  <a href="#painel">Dashboard</a>
+  <a href="#rm-nova" data-perm="rem">Criar Ordem de Remessa</a>
+  <div class="grp open"><button type="button" data-grp>Logística</button><div class="sub"><a href="#remessa">Ordem de Remessa</a><a href="#estoque">Controle de Estoque</a><a href="#importacao" data-perm="imp">Processos de Importação</a></div></div>
+  <div class="grp"><button type="button" data-grp>Gerenciar</button><div class="sub"><a href="#cadastros" data-cad="contratantes">Contratante</a><a href="#cadastros" data-cad="prestadores">Prestador de Serviço</a><a href="#cadastros" data-cad="modelos">Modelo</a><a href="#usuarios" data-perm="usr">Usuário e permissões</a></div></div>
+ </nav>
+ <p class="sver">Central POS · versão 2.1</p>
+</aside>
+<div id="conn" class="on">Conectando ao banco de dados…</div>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:64px}
+.head{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:clamp(26px,3.4vw,36px)}
+.head .sp{flex:1}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.filters label,.fgrid label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.b{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);white-space:nowrap}
+.b.ok{background:light-dark(#eef3c4,#33370f);color:light-dark(#3d4204,#e3ec7a)}.b.bad{background:var(--tint);color:var(--red)}.b.wait{background:light-dark(#fff3d6,#3a2e12);color:var(--amb)}.b.end{background:var(--ink);color:var(--bg)}
+thead th{background:var(--soft)}tbody tr:nth-child(even){background:light-dark(#fbfbfb,#161719)}
+.meta{font-size:13px;color:var(--mute);margin:6px 0 10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button[aria-pressed=true]{background:var(--rf);color:#FEFEFE;border-color:var(--rf)}
+a{color:var(--acc)}a>button{color:var(--ink)}summary{min-height:32px}
+</style>
+<main class="wrap" id="app"></main>
+<style>footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}footer .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;padding-block:16px}</style>
+<footer><div class="wrap"><span>Redeflex · Central POS</span><span>Logística e controle de estoque de POS</span><span>Versão 2.1</span></div></footer>
+
+<style>
+.kpi{background:linear-gradient(156deg,#AE1921 0,#6E0E13 71.4%);color:#FEFEFE;border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:18px 28px;margin-bottom:22px}
+.kpi div{display:grid;gap:2px;align-content:start}.kpi b{font:700 clamp(34px,5vw,52px)/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;font-weight:500}.kpi small{font-size:12.5px;opacity:.75}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:19px;margin-bottom:4px}.card p.s{color:var(--mute);font-size:13px;margin:0 0 14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:10px;align-items:center;font-size:13.5px}
+.track{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.track i{display:block;height:100%}
+.c1{background:var(--ink)}.c2{background:#AE1921}.c3{background:#a3a4a6}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:20}
+#modal.on{display:flex}
+.dlg{background:var(--bg);border-radius:16px;width:min(860px,100%);padding:clamp(18px,3vw,28px);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dlg h2{font-size:24px;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
+.fgrid .w{grid-column:1/-1}
+.req::after{content:" *";color:var(--red)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.acts .sp{flex:1}
+.hist{font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px;margin:8px 0 16px;display:grid;gap:4px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90vw}
+.imp{display:grid;gap:14px;max-width:900px}
+.note{font-size:13px;color:var(--mute)}
+progress{width:100%;height:10px}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/supabase-config.js"></script>
+<script src="/claude-shim.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const now=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fd=s=>{if(!s)return'';const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d:\d\d))?/);return m?`${m[3]}/${m[2]}/${m[1]}`+(m[4]?' '+m[4]:''):String(s)};
+const sid=s=>String(s||'').trim().replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,180)||('x'+Math.random().toString(36).slice(2,8));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const toast=(t,ms=3500)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const brDate=s=>{const m=String(s||'').match(/^(\d\d)\/(\d\d)\/(\d{4})(?:\s+(\d\d:\d\d))?/);return m?`${m[3]}-${m[2]}-${m[1]}`+(m[4]?' '+m[4]:''):String(s||'')};
+const listOf=s=>String(s||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+async function pool(arr,fn,n=4,prog){let i=0,done=0,err=null;await Promise.all(Array.from({length:n},async()=>{while(i<arr.length&&!err){const x=arr[i++];try{await fn(x)}catch(e){err=e}done++;prog&&prog(done)}}));if(err)throw err}
+
+/* ---------- listas do Workfinity ---------- */
+const PRINC='CDM-SP';
+const RM_ST=['Pré recebimento','Nova','Ingresso de Equipamentos','Gerar NF','Conferência - Origem','Conferência - Destino','Disp. Demanda','Disponível para Coleta','Em Transito','Recebido','Recusado','Cancelado'];
+const RM_FIM=['Recebido','Recusado','Cancelado'];
+const RM_TIPO=['BAD','ENVIO REPARO FABRICANTE','ENVIO SALA SEGURA','ENVIO SW FABRICANTE','GOOD','Ingresso de Equipamentos good - NOVOS','IRREPARÁVEL','LAUDO SEM CONDIÇÕES DE REPARO','RETORNO LAUDO FABRICANTE','RETORNO REPARO FABRICANTE','RETORNO SALA SEGURA BAD','RETORNO SALA SEGURA GOOD','RETORNO SW FABRICANTE','SEM REPARO'];
+const TRANSP=['AEROSOFT CARGAS AEREAS LTDA','BERTOLINI','CARGO FLY','CORELLI EXPRESS','CORREIOS','CRUZEIRO DO SUL','FEDEX BRASIL','JAMEF TRANSPORTES','PRÓPRIO','REFERENCIAL TRANSPORTADORA','RGF CARGO','RMC TRANSPORTES','TECEA CARGO'];
+const ESTADOS=['Good','Bad','Irreparável'];
+const CATEG=['Produto','Parte','Componente','Acessório','Insumo'];
+const sitN=s=>{const n=norm(s);return n.startsWith('good')?'Good':n.startsWith('irrep')?'Irreparável':n.startsWith('bad')?'Bad':''};
+const sitTipo=t=>{const n=norm(t);return /irrepar/.test(n)?'Irreparável':/good|novos|retorno reparo|retorno sw/.test(n)?'Good':'Bad'};
+
+const COL={contratantes:'contratantes',prestadores:'prestadores',modelos:'modelos',equip:'equipamentos',rem:'ordens_remessa',imps:'importacoes',usuarios:'usuarios',acessos:'acessos'};
+const S={};for(const k in COL)S[k]=[];
+const names=k=>S[k].map(r=>r.nome).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
+const byId=(k,id)=>S[k].find(r=>r.id===id);
+let EQ=new Map(),RM=new Map();
+const eqOf=s=>EQ.get(sid(s));
+const eqStatus=e=>{const r=e.remessa&&RM.get(String(e.remessa));return r?r.status:(e.situacao||'')};
+const remTotal=r=>(r.itens||[]).length;
+
+/* ---------- banco ---------- */
+let db=null,user=null,me=null,dl=null,ready=false;
+const PERFIS={Administrador:{d:'Acesso total, inclusive Usuários e permissões',p:['rem','est','imp','cad','usr']},Supervisor:{d:'Tudo, menos Usuários e permissões',p:['rem','est','imp','cad']},Operador:{d:'Cria e movimenta remessas, edita o estoque e importa arquivos',p:['rem','est','imp']},Consulta:{d:'Só consulta e exporta',p:[]}};
+const ME={perfil:'Operador',hab:true,prestador:'',owner:false,admin:false,write:null};
+const can=x=>ME.hab&&!!PERFIS[ME.perfil]?.p.includes(x);
+function calcMe(){const u=me&&S.usuarios.find(x=>x.id===me);
+ if(ME.owner){ME.perfil='Administrador';ME.hab=true;ME.prestador=u?.prestador||'';return}
+ if(u){ME.perfil=PERFIS[u.perfil]?u.perfil:'Consulta';ME.hab=u.habilitado!==false;ME.prestador=u.prestador||''}
+ else{ME.perfil=ME.admin?'Administrador':ME.write===false?'Consulta':'Operador';ME.hab=true;ME.prestador=''}}
+const PG={};
+function pager(key,total,def=25){const g=PG[key]||(PG[key]={n:def,p:0});const pages=Math.max(1,Math.ceil(total/g.n));if(g.p>=pages)g.p=pages-1;
+ return{from:g.p*g.n,to:g.p*g.n+g.n,html:`<div class="pager" data-pg="${key}"><span>Total: <b>${total.toLocaleString('pt-BR')}</b></span>${[25,50,100].map(n=>`<button type="button" data-n="${n}" aria-pressed="${g.n===n}">${n}</button>`).join('')}<span class="sp"></span><button type="button" data-p="-1" ${g.p?'':'disabled'}>Anterior</button><span>Página ${g.p+1} de ${pages}</span><button type="button" data-p="1" ${g.p<pages-1?'':'disabled'}>Próximo</button></div>`}}
+function bindPager(){document.querySelectorAll('[data-pg]').forEach(el=>{const g=PG[el.dataset.pg];el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{g.n=+b.dataset.n;g.p=0;render()});el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{g.p+=+b.dataset.p;render();scrollTo(0,0)})})}
+const pg0=k=>{if(PG[k])PG[k].p=0};
+async function put(k,id,data){
+ const ref=db.doc(COL[k]+'/'+id);if(['rem','imps','usuarios','acessos'].includes(k))data={...data,k:id};
+ for(let t=0;t<4;t++){try{await ref.set(data);return}catch(e){
+  if(e?.code==='resource_exhausted'||e?.code==='unavailable'){await sleep(1200+Math.random()*1500);continue}
+  if(e?.code==='quota_exceeded'){toast('O banco de dados chegou ao limite de registros.',7000)}
+  else if(e?.code==='invalid_argument'){toast('Você não tem permissão para salvar aqui.',5000)}
+  throw e}}
+ throw new Error('O banco não respondeu. Tente de novo.');
+}
+async function upEquip(serial,ch){
+ const cur=eqOf(serial);const base=cur?{...cur}:{serial,categoria:'Produto',estado:'Bad',dataEntrada:today()};delete base.id;
+ const d={...base,...ch,serial,atualizado:now()};await put('equip',sid(serial),d);EQ.set(sid(serial),{...d,id:sid(serial)});
+}
+const badge=s=>{const c=/Recebido|Good/.test(s)?'ok':/Cancel|Recus|Irrepar|Bad/.test(s)?'bad':/Pré|Disp|Gerar|Confer|Ingresso|Dispon/.test(s)?'wait':/Transito/.test(s)?'end':'';return `<span class="b ${c}">${esc(s||'—')}</span>`};
+
+/* ---------- exportar para Excel ---------- */
+let xlsxP=null;const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxP=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
+async function exportar(nome,cab,linhas){
+ if(!linhas.length){toast('Nada para exportar com esses filtros');return}
+ try{const X=await loadXLSX();const ws=X.utils.aoa_to_sheet([cab,...linhas]);ws['!cols']=cab.map(c=>({wch:Math.max(10,Math.min(32,c.length+4))}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Dados');
+  const buf=X.write(wb,{type:'array',bookType:'xlsx'});const fn=`${nome} ${today()}.xlsx`;
+  if(dl){await dl.save({filename:fn,data:new Blob([buf])});toast('Arquivo gerado: '+fn)}
+  else{const q=x=>{const s=String(x??'');return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};await navigator.clipboard.writeText([cab,...linhas].map(r=>r.map(q).join('\t')).join('\n'));toast(linhas.length+' linhas copiadas. Cole no Excel.')}
+ }catch(e){if(e?.code==='declined')return;toast('Não foi possível exportar'+(e?.message?': '+e.message:''),5000)}
+}
+async function readFile(f){
+ const buf=await f.arrayBuffer();
+ if(/\.xlsx?$/i.test(f.name)){const X=await loadXLSX();const wb=X.read(buf,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const dt=v=>`${pad(v.getDate())}/${pad(v.getMonth()+1)}/${v.getFullYear()} ${pad(v.getHours())}:${pad(v.getMinutes())}`;
+  return X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).map(r=>r.map(v=>v instanceof Date?dt(v):String(v??'').trim())).filter(r=>r.some(Boolean))}
+ let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);return parseCSV(t);
+}
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const fl=t.split(/\r?\n/)[0]||'';const d=['\t',';',','].map(c=>[c,fl.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&f==='')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(Boolean))}
+function mapCols(rows,m){const[h,...b]=rows;const hn=h.map(norm);const idx={};for(const k in m){const i=hn.findIndex(x=>m[k].includes(x));if(i>=0)idx[k]=i}
+ return{idx,miss:Object.keys(m).filter(k=>!(k in idx)),out:b.map(r=>{const o={};for(const k in idx){const v=(r[idx[k]]||'').trim();if(v)o[k]=v}return o}).filter(o=>Object.keys(o).length)}}
+
+/* ---------- cadastros simples (modal) ---------- */
+const F={
+ contratantes:[['nome','Nome (apelido)',{req:1}],['razao','Razão social'],['doc','CNPJ / CPF'],['cidade','Cidade'],['uf','UF'],['ativo','Status',{opts:['Habilitado','Desabilitado']}]],
+ prestadores:[['nome','Nome (apelido)',{req:1}],['razao','Razão social'],['doc','CNPJ / CPF'],['cidade','Cidade'],['uf','UF'],['ativo','Status',{opts:['Habilitado','Desabilitado']}]],
+ modelos:[['nome','Modelo',{req:1}],['fabricante','Fabricante'],['familia','Família',{opts:['POS','PIN PAD','Acessório','Outros']}]],
+ equip:[['serial','Número de série',{req:1,lock:1}],['modelo','Modelo',{ref:'modelos',req:1}],['estado','Estado do equipamento',{opts:ESTADOS}],['categoria','Categoria',{opts:CATEG}],['contratante','Contratante',{ref:'contratantes'}],['prestador','Prestador de serviço (onde está)',{ref:'prestadores'}],['remessa','Código da ordem de remessa'],['situacao','Status (quando não há remessa no sistema)'],['dataEntrada','Data de entrada no estoque',{type:'date'}],['nfCompra','NF de compra'],['patrimonio','Patrimônio / RG'],['partNumber','Part Number'],['po','PO'],['si','SI'],['imei','IMEI'],['wid','ID no Workfinity'],['obs','Observação',{area:1}]]
+};
+const KT={contratantes:'Contratante',prestadores:'Prestador de serviço',modelos:'Modelo',equip:'Equipamento'};
+function field(rec,[key,label,o={}]){
+ const v=rec[key]??(key==='ativo'?'Habilitado':key==='categoria'?'Produto':'');const L=`<span class="${o.req?'req':''}">${esc(label)}</span>`;let inp;
+ if(o.area)inp=`<textarea name="${key}">${esc(v)}</textarea>`;
+ else if(o.opts||o.ref){const list=o.opts||names(o.ref);const all=v&&!list.includes(v)?[v,...list]:list;inp=`<select name="${key}"><option value="">Selecione…</option>${all.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
+ else inp=`<input name="${key}" type="${o.type||'text'}" value="${esc(v)}" ${o.lock&&rec.id?'readonly':''}>`;
+ return `<label class="${o.area?'w':''}">${L}${inp}</label>`;
+}
+function openForm(k,id){
+ const pode=k==='equip'?can('est'):can('cad');
+ const rec=id?byId(k,id)||(k==='equip'?EQ.get(id):null)||{}:{};
+ const rems=k==='equip'&&rec.serial?S.rem.filter(r=>(r.itens||[]).some(i=>i.s===rec.serial)).sort((a,b)=>String(b.abertura).localeCompare(String(a.abertura))):[];
+ $('#dlg').innerHTML=`<form id="fm" novalidate><h2>${id?esc(KT[k])+(k==='equip'?' '+esc(rec.serial):''):'Novo: '+esc(KT[k])}</h2>
+  ${k==='equip'&&id?`<div class="meta">Status: ${badge(eqStatus(rec))} · Última atualização ${fd(rec.atualizado)}</div>`:''}
+  <div class="fgrid">${F[k].map(f=>field(rec,f)).join('')}</div>
+  ${rems.length?`<h3 style="font-size:15px">Remessas com esta série</h3><div class="hist">${rems.map(r=>`<div><a href="#rm-${esc(r.id)}" data-close class="mono">${esc(r.id)}</a> · ${esc(r.de)} → ${esc(r.para)} · ${esc(r.tipo)} · ${badge(r.status)} · ${fd(r.abertura)}</div>`).join('')}</div>`:''}
+  <div class="acts">${id&&pode?'<button type="button" class="danger" id="fdel">Excluir</button>':''}<span class="sp"></span><button type="button" id="fx">${pode?'Cancelar':'Fechar'}</button>${pode?'<button class="pri" id="fs">Salvar</button>':''}</div></form>`;
+ $('#modal').classList.add('on');
+ $('#fx').onclick=closeM;$('#fm').querySelectorAll('[data-close]').forEach(a=>a.addEventListener('click',closeM));
+ if(!pode){$('#fm').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);return}
+ if(id)$('#fdel').onclick=async ev=>{const b=ev.target;if(!b.dataset.c){b.dataset.c=1;b.textContent='Clique de novo para excluir';return}b.disabled=true;try{await db.doc(COL[k]+'/'+id).delete();if(k==='equip')EQ.delete(id);toast('Excluído');closeM()}catch(e){toast('Não foi possível excluir');b.disabled=false}};
+ $('#fm').onsubmit=async ev=>{ev.preventDefault();const fm=ev.target;const miss=F[k].filter(f=>f[2]?.req&&!fm.elements[f[0]].value.trim());
+  if(miss.length){toast('Preencha: '+miss.map(f=>f[1]).join(', '));return}
+  const data={...rec};delete data.id;for(const[key]of F[k])data[key]=fm.elements[key].value.trim();
+  let nid=id;if(!id){nid=sid(k==='equip'?data.serial:data.nome);if(byId(k,nid)||(k==='equip'&&EQ.has(nid))){toast('Já existe um cadastro com esse '+(k==='equip'?'número de série':'nome'));return}}
+  if(k==='equip')data.atualizado=now();
+  $('#fs').disabled=true;try{await put(k,nid,data);toast('Salvo');closeM()}catch(e){$('#fs').disabled=false}};
+}
+function closeM(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();if(!side.hidden)toggleSide(false)}});
+async function resolveNames(){if(!user)return;const ids=[...new Set([...document.querySelectorAll('[data-uid]')].map(e=>e.dataset.uid).filter(Boolean))];if(!ids.length)return;
+ try{const ps=await user.profiles(ids);document.querySelectorAll('[data-uid]').forEach(e=>{if(e.dataset.uid)e.textContent=ps?.[e.dataset.uid]?.name||'Alguém'})}catch{}}
+const uid=id=>`<span data-uid="${esc(id||'')}">${id?'…':'Importado'}</span>`;
+
+/* ---------- estado de telas ---------- */
+const UI={pd:{de:today().slice(0,8)+'01',ate:today(),ct:'',pr:'',st:'',md:''},rf:{sit:'abertas',open:1},ef:{},cad:'contratantes',it:{q:'',conf:''},mode:'add'};
+const opt=(list,v,all='Todos')=>`<option value="">${all}</option>`+list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const ends=()=>[...names('prestadores').map(n=>'Prestador|'+n),...names('contratantes').map(n=>'Contratante|'+n)];
+const endOpts=(tipo,nome)=>{const cur=tipo&&nome?tipo+'|'+nome:'';const l=ends();if(cur&&!l.includes(cur))l.unshift(cur);return '<option value="">Selecione…</option>'+l.map(x=>{const[t,n]=x.split('|');return `<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(t)}: ${esc(n)}</option>`}).join('')};
+
+/* ===== 1. DASHBOARD ===== */
+function painel(){
+ const p=UI.pd;const inR=d=>d&&d.slice(0,10)>=p.de&&d.slice(0,10)<=p.ate;
+ const itensDe=(r)=>(r.itens||[]).filter(i=>!p.ct||(i.c||r.contratante)===p.ct);
+ const rec=[],exp=[];
+ for(const r of S.rem){if(r.status==='Recebido'&&r.para===PRINC&&inR(r.fechamento))rec.push(...itensDe(r));
+  if(r.de===PRINC&&['Em Transito','Recebido'].includes(r.status)&&inR(r.dataSaida||r.fechamento))exp.push(...itensDe(r))}
+ const mods=[...new Set([...rec,...exp].map(i=>i.m||'Sem modelo'))].sort();
+ const per=mods.map(m=>({m,r:rec.filter(i=>(i.m||'Sem modelo')===m).length,e:exp.filter(i=>(i.m||'Sem modelo')===m).length}));const mx=Math.max(1,...per.map(x=>x.r+x.e));
+ const abertas=S.rem.filter(r=>!RM_FIM.includes(r.status)).length;
+ const eqs=[...EQ.values()].filter(e=>(!p.ct||e.contratante===p.ct)&&(!ME.prestador||e.prestador===ME.prestador));
+ const porPr={};for(const e of eqs){const k=e.prestador||'Com o contratante';porPr[k]=(porPr[k]||0)+1}
+ const prs=Object.entries(porPr).sort((a,b)=>b[1]-a[1]);const pmx=Math.max(1,...prs.map(x=>x[1]));
+ const eqF=eqs.filter(e=>(!p.pr||(e.prestador||'Com o contratante')===p.pr)&&(!p.md||e.modelo===p.md)&&(!p.st||eqStatus(e)===p.st));
+ const sts=[...new Set(eqF.map(e=>eqStatus(e)||'Sem status'))].sort();const ems=[...new Set(eqF.map(e=>e.modelo||'Sem modelo'))].sort();
+ const allSt=[...new Set(eqs.map(e=>eqStatus(e)).filter(Boolean))].sort();
+ return `<div class="head"><h1>Dashboard</h1></div>
+ <div class="card" style="margin-bottom:18px"><h2>Operação no período</h2><p class="s">Recebimento: equipamentos de remessas recebidas no ${PRINC}. Expedição: equipamentos de remessas que saíram do ${PRINC}.</p>
+ <div class="filters"><label>Contratante<select id="pct">${opt(names('contratantes'),p.ct)}</select></label><label>Período (início)<input type="date" id="pde" value="${p.de}"></label><label>Período (fim)<input type="date" id="pat" value="${p.ate}"></label></div>
+ <div class="kpi"><div><b>${rec.length}</b><span>Recebimento</span><small>equipamentos</small></div><div><b>${exp.length}</b><span>Expedição</span><small>equipamentos</small></div><div><b>${abertas}</b><span>Remessas abertas</span><small>todas as datas</small></div><div><b>${EQ.size}</b><span>Equipamentos</span><small>no controle de estoque</small></div></div>
+ <div class="leg"><span><i class="c1"></i>Recebimento</span><span><i class="c2"></i>Expedição</span></div>
+ ${per.length?`<div class="bars">${per.map(x=>`<div class="bar"><span>${esc(x.m)}</span><div class="track"><i class="c1" style="width:${x.r/mx*100}%"></i><i class="c2" style="width:${x.e/mx*100}%"></i></div><span class="mono">${x.r} · ${x.e}</span></div>`).join('')}</div>`:'<div class="empty">Sem recebimentos ou expedições no período.</div>'}
+ </div>
+ <div class="cards">
+ <div class="card"><h2>Posição de estoque</h2><p class="s">Onde estão os equipamentos${p.ct?' de '+esc(p.ct):''}, por prestador de serviço</p>
+  ${prs.length?`<div class="bars">${prs.map(([k,n])=>`<div class="bar" data-pr="${esc(k)}" style="cursor:pointer"><span>${esc(k)}</span><div class="track"><i class="c2" style="width:${n/pmx*100}%"></i></div><span class="mono">${n.toLocaleString('pt-BR')}</span></div>`).join('')}</div>`:'<div class="empty">Nenhum equipamento.</div>'}</div>
+ <div class="card"><h2>Posição por status e modelo</h2><p class="s">Status vem da remessa em que o equipamento está</p>
+  <div class="filters"><label>Prestador<select id="ppr">${opt(prs.map(x=>x[0]),p.pr)}</select></label><label>Status<select id="pst">${opt(allSt,p.st)}</select></label><label>Modelo<select id="pmd">${opt([...new Set(eqs.map(e=>e.modelo).filter(Boolean))].sort(),p.md)}</select></label></div>
+  ${ems.length?`<div class="scroll"><table><thead><tr><th>Modelo</th>${sts.map(s=>`<th class="n">${esc(s)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${ems.map(m=>{const x=eqF.filter(e=>(e.modelo||'Sem modelo')===m);return `<tr data-md="${esc(m)}"><td>${esc(m)}</td>${sts.map(s=>`<td class="n">${x.filter(e=>(eqStatus(e)||'Sem status')===s).length.toLocaleString('pt-BR')}</td>`).join('')}<td class="n"><b>${x.length.toLocaleString('pt-BR')}</b></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nada com esses filtros.</div>'}</div>
+ </div>`;
+}
+function bindPainel(){const p=UI.pd;const on=(id,k)=>$('#'+id).onchange=e=>{p[k]=e.target.value;render()};on('pct','ct');on('pde','de');on('pat','ate');on('ppr','pr');on('pst','st');on('pmd','md');
+ document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{p.pr=b.dataset.pr;render()});
+ document.querySelectorAll('tr[data-md]').forEach(tr=>tr.onclick=()=>{UI.ef={ct:p.ct,pr:p.pr,md:tr.dataset.md,st:p.st};location.hash='estoque'})}
+
+/* ===== 2. ORDEM DE REMESSA (lista) ===== */
+function remFiltered(){
+ const f=UI.rf;const cods=listOf(f.cod),sers=listOf(f.ser).map(norm);const inR=(d,a,b)=>(!a||(d&&d.slice(0,10)>=a))&&(!b||(d&&d.slice(0,10)<=b));
+ return S.rem.filter(r=>(!ME.prestador||r.de===ME.prestador||r.para===ME.prestador)&&(!f.de||r.de===f.de)&&(!f.para||r.para===f.para)&&(!f.tipo||r.tipo===f.tipo)&&(!f.st||r.status===f.st)
+  &&(!f.sit||(f.sit==='abertas'?!RM_FIM.includes(r.status):f.sit==='fin'?r.status==='Recebido'||r.status==='Recusado':r.status==='Cancelado'))
+  &&(!cods.length||cods.includes(String(r.id)))&&(!f.nf||norm(r.nf).includes(norm(f.nf)))&&(!f.tr||r.transportadora===f.tr)
+  &&(!f.ct||(r.itens||[]).some(i=>(i.c||r.contratante)===f.ct))&&(!sers.length||(r.itens||[]).some(i=>sers.includes(norm(i.s))))
+  &&inR(r.abertura,f.ab1,f.ab2)&&inR(r.dataSaida,f.sa1,f.sa2)&&inR(r.fechamento,f.fe1,f.fe2))
+  .sort((a,b)=>(+b.id||0)-(+a.id||0));
+}
+const RCOLS=[['Código',r=>r.id],['De',r=>r.de],['Para',r=>r.para],['Tipo de Remessa',r=>r.tipo],['Transportadora',r=>r.transportadora],['Data de Abertura',r=>fd(r.abertura)],['Data de Saída',r=>fd(r.dataSaida)],['Data de Fechamento',r=>fd(r.fechamento)],['Data de Entrega',r=>fd(r.dataEntrega)],['Data da Nota Fiscal',r=>fd(r.dataNf)],['Nota Fiscal',r=>r.nf],['Status',r=>r.status],['Equipamentos',r=>remTotal(r)],['Conferidos',r=>(r.itens||[]).filter(i=>i.k).length],['NF Compra',r=>r.nfCompra],['Número de Rastreamento',r=>r.rastreio],['Observação',r=>r.obs]];
+function remList(){
+ const f=UI.rf,rows=remFiltered(),pg=pager('rem',rows.length),shown=rows.slice(pg.from,pg.to);const L=ends().map(x=>x.split('|')[1]);
+ return `<div class="head"><h1>Ordem de Remessa</h1><span class="sp"></span><button id="rxi" title="Uma linha por equipamento, como o CSV do Workfinity">Exportar</button><button id="rxe">Exportar só remessas</button>${can('rem')?'<a href="#rm-nova"><button class="pri">Nova</button></a>':''}</div>
+ <details class="card" style="margin-bottom:14px" ${f.open?'open':''} id="rfd"><summary style="cursor:pointer;font-weight:600">Filtros</summary><div class="filters" style="margin-top:12px">
+  <label>De<select data-f="de">${opt(L,f.de)}</select></label><label>Para<select data-f="para">${opt(L,f.para)}</select></label>
+  <label>Tipo de remessa<select data-f="tipo">${opt(RM_TIPO,f.tipo)}</select></label><label>Status<select data-f="st">${opt(RM_ST,f.st)}</select></label>
+  <label>Situação<select data-f="sit"><option value="">Todos</option><option value="abertas" ${f.sit==='abertas'?'selected':''}>Abertas</option><option value="fin" ${f.sit==='fin'?'selected':''}>Finalizadas</option><option value="canc" ${f.sit==='canc'?'selected':''}>Canceladas</option></select></label>
+  <label>Código (vários: separe por vírgula)<input data-f="cod" value="${esc(f.cod)}"></label><label>Nota fiscal<input data-f="nf" value="${esc(f.nf)}"></label>
+  <label>Número de série<input data-f="ser" value="${esc(f.ser)}"></label><label>Contratante (equipamentos)<select data-f="ct">${opt(names('contratantes'),f.ct)}</select></label>
+  <label>Transportadora<select data-f="tr">${opt(TRANSP,f.tr)}</select></label>
+  <label>Abertura de<input type="date" data-f="ab1" value="${esc(f.ab1)}"></label><label>Abertura até<input type="date" data-f="ab2" value="${esc(f.ab2)}"></label>
+  <label>Saída de<input type="date" data-f="sa1" value="${esc(f.sa1)}"></label><label>Saída até<input type="date" data-f="sa2" value="${esc(f.sa2)}"></label>
+  <label>Fechamento de<input type="date" data-f="fe1" value="${esc(f.fe1)}"></label><label>Fechamento até<input type="date" data-f="fe2" value="${esc(f.fe2)}"></label>
+ </div><button id="rfl">Limpar filtros</button></details>
+ ${pg.html}<div class="meta">${rows.reduce((a,r)=>a+remTotal(r),0).toLocaleString('pt-BR')} equipamentos nas remessas filtradas</div>
+ ${shown.length?`<div class="scroll"><table class="stack"><thead><tr><th>Código</th><th>De</th><th>Para</th><th>Tipo</th><th>Transportadora</th><th>Abertura</th><th>Saída</th><th>Fechamento</th><th>NF</th><th>Status</th><th>Usuário</th><th class="n">Equip.</th></tr></thead><tbody>${shown.map(r=>`<tr data-rm="${esc(r.id)}" tabindex="0"><td class="mono">${esc(r.id)}</td><td>${esc(r.de)}</td><td>${esc(r.para)}</td><td>${esc(r.tipo)}</td><td>${esc(r.transportadora)}</td><td>${fd(r.abertura)}</td><td>${fd(r.dataSaida)}</td><td>${fd(r.fechamento)}</td><td>${esc(r.nf)}</td><td>${badge(r.status)}</td><td>${uid(r.por)}</td><td class="n">${remTotal(r)}</td></tr>`).join('')}</tbody></table></div>`
+ :`<div class="empty">${S.rem.length?'Nenhuma remessa com esses filtros.':ready?'Nenhuma remessa ainda. Clique em <b>Nova</b>.':'Carregando…'}</div>`}`;
+}
+function bindRemList(){
+ const f=UI.rf;document.querySelectorAll('[data-f]').forEach(el=>{const ev=el.tagName==='INPUT'&&el.type!=='date'?'change':'change';el.addEventListener(ev,()=>{f[el.dataset.f]=el.value;f.open=1;pg0('rem');render()})});
+ $('#rfd').ontoggle=e=>f.open=e.target.open?1:0;$('#rfl').onclick=()=>{UI.rf={open:1};render()};
+ document.querySelectorAll('tr[data-rm]').forEach(tr=>{tr.onclick=()=>location.hash='rm-'+tr.dataset.rm;tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}});
+ $('#rxe').onclick=()=>exportar('Ordens de Remessa',RCOLS.map(c=>c[0]),remFiltered().map(r=>RCOLS.map(c=>c[1](r)??'')));
+ $('#rxi').onclick=async()=>{const rs=remFiltered();const ids=[...new Set(rs.map(r=>r.por).filter(Boolean))];let ps={};try{ps=user&&ids.length?await user.profiles(ids):{}}catch{}
+  const nm=id=>id?(ps[id]?.name||''):'';const L=[];
+  for(const r of rs){const base=[r.id,r.extId||'',r.de,r.para,r.tipo,r.transportadora||'',fd(r.abertura),fd(r.dataSaida),fd(r.fechamento),fd(r.dataEntrega),r.status,nm(r.por),r.nf||'',fd(r.dataNf),r.nfCompra||'',r.rastreio||''];
+   const its=r.itens||[];if(!its.length)L.push([...base,'','','','','','']);for(const i of its)L.push([...base,i.c||r.contratante||'',i.m||'',i.t||sitTipo(r.tipo),i.s,i.k?'Sim':'Não',i.nf||''])}
+  exportar('Ordem de Remessa',['Código','Identificador Externo do Contratante','De','Para','Tipo de Remessa','Transportadora','Data de Abertura','Data de Saída','Data de Fechamento','Data de Entrega','Status','Usuário','Nota Fiscal','Data da Nota Fiscal','NF Compra','Número de Rastreamento','Contratante','Modelo','Situação','Número de Série','Conferido','Nota Fiscal do Equipamento'],L)};
+ resolveNames();
+}
+
+/* ===== 3. NOVA / EDITAR REMESSA ===== */
+let R=null,Rid=null,saveT=null,saving=Promise.resolve();
+const endTxt=(t,n)=>n?(t==='Contratante'?'Contratante: ':'Prestador de Serviço: ')+n:'';
+function parseEnd(v){v=String(v||'').trim();if(!v)return null;const m=v.match(/^(Prestador de Serviço|Prestador|Contratante)\s*:\s*(.+)$/i);
+ const pr=names('prestadores'),ct=names('contratantes');const fnd=(l,x)=>l.find(n=>norm(n)===norm(x));
+ if(m){const t=/^contrat/i.test(m[1])?'Contratante':'Prestador';const n=fnd(t==='Prestador'?pr:ct,m[2]);return n?{t,n}:null}
+ let n=fnd(pr,v);if(n)return{t:'Prestador',n};n=fnd(ct,v);if(n)return{t:'Contratante',n};
+ const parc=[...pr.filter(x=>norm(x).includes(norm(v))).map(n=>({t:'Prestador',n})),...ct.filter(x=>norm(x).includes(norm(v))).map(n=>({t:'Contratante',n}))];return parc.length===1?parc[0]:null}
+const statusIni=t=>/^GOOD$|NOVOS/i.test(String(t||''))?'Nova':'Pré recebimento';
+const nextCode=()=>String(Math.max(0,...S.rem.map(r=>+r.id||0))+1);
+function remEdit(id){
+ if(id!==Rid){Rid=id;UI.msg='';R=id==='nova'?null:JSON.parse(JSON.stringify(byId('rem',id)||null));UI.it={q:'',conf:''}}
+ else if(id!=='nova'&&!saveT){const live=byId('rem',id);if(live)R=JSON.parse(JSON.stringify(live))}
+ if(id!=='nova'&&!R)return `<div class="empty">${ready?'Remessa '+esc(id)+' não encontrada.':'Carregando…'}</div>`;
+ const r=R||{status:'',tipo:'',deTipo:'Prestador',de:PRINC,...(UI.draft||{})};const novo=!R;const ro=!can('rem');
+ const its=(r.itens||[]);const conf=its.filter(i=>i.k).length;const q=norm(UI.it.q);
+ const vis=its.filter(i=>(!q||norm(i.s).includes(q)||norm(i.m).includes(q))&&(!UI.it.conf||(UI.it.conf==='s'?i.k:!i.k)));
+ const fin=RM_FIM.includes(r.status)||ro;
+ const inp=(k,l,t='text')=>`<label><span>${l}</span><input name="${k}" type="${t}" value="${esc(t==='date'?String(r[k]||'').slice(0,10):r[k]||'')}"></label>`;
+ const hist=(r.hist||[]).slice().reverse();
+ return `<div class="head"><h1>${novo?'Nova Ordem de Remessa':'Ordem de Remessa '+esc(r.id)}</h1>${novo?'':badge(r.status)}<span class="sp"></span><a href="#remessa"><button>Voltar para pesquisa</button></a></div>
+ <form id="rf" class="card" novalidate><fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0;min-width:0">${ro?'<p class="note">Seu perfil é só de consulta nesta tela.</p>':''}<div class="fgrid" style="margin-top:0">
+  <label><span class="req">De</span><input name="de" list="dl-end" autocomplete="off" placeholder="Digite: cdm, redeflex…" value="${esc(endTxt(r.deTipo,r.de))}"></label>
+  <label><span class="req">Para</span><input name="para" list="dl-end" autocomplete="off" placeholder="Digite: cdm, redeflex…" value="${esc(endTxt(r.paraTipo,r.para))}"></label>
+  <datalist id="dl-end">${ends().map(x=>{const[t,n]=x.split('|');return `<option value="${esc(endTxt(t,n))}">`}).join('')}</datalist>
+  <label><span class="req">Tipo de remessa</span><select name="tipo">${opt(RM_TIPO,r.tipo,'Selecione…')}</select></label>
+  <label><span>Status</span><select name="status">${novo?(r.tipo?`<option>${statusIni(r.tipo)}</option>`:'<option value="">Depende do tipo de remessa</option>'):RM_ST.map(s=>`<option ${s===r.status?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  ${inp('nf','Nota fiscal')}${inp('dataNf','Data da nota fiscal','date')}${inp('volumes','Número de volumes','number')}${inp('peso','Peso (kg)')}
+  ${inp('nfCompra','NF compra')}${inp('dataNfCompra','Data NF compra','date')}${novo?'<label><span>Data de saída</span><input disabled placeholder="Preenchida ao sair"></label>':inp('dataSaida','Data de saída','date')}${inp('previsao','Data prevista de entrega','date')}
+  ${inp('dataEntrega','Data de entrega','date')}${inp('rastreio','Nº de rastreamento')}${inp('rastreioRev','Nº de rastreamento reverso')}
+  <label><span>Transportadora</span><select name="transportadora">${opt(TRANSP,r.transportadora,'Selecione…')}</select></label>
+  ${inp('extId','Identificador externo do contratante')}<label><span>Contratante permitido</span><select name="permitido">${opt(names('contratantes'),r.permitido,'Selecione…')}</select></label><label><span>Contratante destino</span><select name="destino">${opt(names('contratantes'),r.destino,'Selecione…')}</select></label><label><span>Contratante padrão dos equipamentos</span><select name="contratante">${opt(names('contratantes'),r.contratante,'Selecione…')}</select></label>
+  <label class="w"><span>Observação</span><textarea name="obs">${esc(r.obs||'')}</textarea></label>
+ </div>
+ ${novo?'':`<div class="meta">Abertura ${fd(r.abertura)}${r.fechamento?' · Fechamento '+fd(r.fechamento):''} · Atualizado por ${uid(r.por)} em ${fd(r.atualizado)}</div>`}
+ <div class="acts"><button class="pri" id="rs">${novo?'Criar remessa':'Atualizar'}</button></div></fieldset></form>
+ ${hist.length?`<details style="margin:14px 0"><summary style="cursor:pointer;font-weight:600">Histórico de mudança de status (${hist.length})</summary><div class="hist">${hist.map(h=>`<div>${fd(h.at)} · <b>${esc(h.s)}</b> · ${uid(h.by)}</div>`).join('')}</div></details>`:''}
+ ${novo?'<div class="empty" style="margin-top:18px">Crie a remessa para adicionar equipamentos.</div>':`
+ <div class="card" style="margin-top:18px"><div class="head" style="margin-bottom:10px"><h2 style="font-size:21px">Equipamentos</h2><span class="b">${its.length} itens</span><span class="b ${conf===its.length&&its.length?'ok':'wait'}">${conf} conferidos</span><span class="sp"></span></div>
+  ${fin?'<p class="note">Remessa finalizada: os equipamentos não podem mais ser alterados.</p>':`
+  <div class="tabs"><button type="button" data-mode="add" aria-pressed="${UI.mode==='add'}">Adicionar equipamentos</button><button type="button" data-mode="conf" aria-pressed="${UI.mode==='conf'}">Conferência</button><button type="button" data-mode="imp" aria-pressed="${UI.mode==='imp'}">Importação de equipamentos</button></div>
+  ${UI.mode==='imp'?`<div class="imp"><p class="note" style="color:var(--ink)">Mesmo layout do Workfinity ("SN Importação Workfinity.csv"): colunas <b>contractorCode</b>, <b>modelCode</b>, <b>serialNumber</b> e, se quiser, <b>situation</b> (GOOD, BAD, IRREPARABLE), invoiceNumber, PO, SI, patrimony e partNumber. Também aceita os nomes em português (Contratante, Modelo, Número de Série, Situação). Aceita .csv ou .xlsx.</p>
+   <input type="file" id="rif" accept=".csv,.txt,.xlsx,.xls"><p class="note" id="rip"></p></div>`
+  :`<div class="filters" style="grid-template-columns:2fr 1fr 1fr 1fr">
+   <label>${UI.mode==='add'?'Número de série (digite ou use o leitor e tecle Enter)':'Conferência: leia a série e tecle Enter'}<input id="scan" autocomplete="off" autofocus></label>
+   ${UI.mode==='add'?`<label>Modelo (se a série for nova)<select id="smd">${opt(names('modelos'),UI.lastMd,'Selecione…')}</select></label><label>Situação<select id="ssit">${['','Good','Bad','Irreparável'].map(s=>`<option value="${s}" ${s===(UI.lastSit||'')?'selected':''}>${s||'Pelo tipo da remessa'}</option>`).join('')}</select></label><label>Contratante<select id="sct">${opt(names('contratantes'),UI.lastCt||r.contratante,'Padrão da remessa')}</select></label>`:''}
+  </div><p class="note" id="smsg" aria-live="polite">${UI.msg||''}</p>`}`}
+  <div class="filters" style="margin-top:10px"><label>Filtrar por série ou modelo<input id="iq" value="${esc(UI.it.q)}"></label><label>Conferidos<select id="ic"><option value="">Todos</option><option value="s" ${UI.it.conf==='s'?'selected':''}>Sim</option><option value="n" ${UI.it.conf==='n'?'selected':''}>Não</option></select></label></div>
+  <div class="meta">${vis.length} de ${its.length}${!fin&&its.length?` · <button type="button" id="irs" class="danger">Remover selecionados</button> <button type="button" id="ira" class="danger">Remover todos</button>`:''} <button type="button" id="ixe">Exportar lista</button></div>
+  ${vis.length?`<div class="scroll"><table class="stack"><thead><tr>${fin?'':'<th><input type="checkbox" id="iall" aria-label="Selecionar todos" style="min-height:0;width:auto"></th>'}<th>Contratante</th><th>Modelo</th><th>Situação</th><th>Número de série</th><th>Conferido</th><th>No estoque</th></tr></thead><tbody>${vis.slice(0,500).map(i=>{const e=eqOf(i.s);return `<tr style="cursor:default">${fin?'':`<td><input type="checkbox" class="isel" value="${esc(i.s)}" style="min-height:0;width:auto"></td>`}<td>${esc(i.c||r.contratante)}</td><td>${esc(i.m)}</td><td>${badge(i.t||sitTipo(r.tipo))}</td><td class="mono">${esc(i.s)}</td><td>${i.k?'<span class="b ok">Sim</span>':'<span class="b">Não</span>'}</td><td>${e?esc(e.prestador||'Com o contratante'):'<span class="b wait">Novo</span>'}</td></tr>`}).join('')}</tbody></table></div>${vis.length>500?'<p class="note">Mostrando 500. Use o filtro para achar uma série.</p>':''}`:'<div class="empty">Nenhum equipamento nesta remessa.</div>'}
+ </div>`}`;
+}
+function itemOf(serial){const s=String(serial).trim();return (R.itens||[]).find(i=>norm(i.s)===norm(s))}
+function emOutra(serial){return S.rem.find(o=>o.id!==R.id&&!RM_FIM.includes(o.status)&&(o.itens||[]).some(i=>norm(i.s)===norm(serial)))}
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(()=>{const snap=JSON.parse(JSON.stringify(R));delete snap.id;snap.atualizado=now();snap.por=me||'';saving=saving.then(()=>put('rem',R.id,snap)).catch(()=>toast('Não foi possível salvar os equipamentos. Verifique a conexão.',6000)).finally(()=>{saveT=null})},600)}
+async function addItem(serial,o={}){
+ const s=String(serial||'').trim();if(!s)return'vazio';if((R.itens||[]).length>=3000)return'limite';
+ if(itemOf(s))return'repetido';const outra=emOutra(s);if(outra)return'outra:'+outra.id;
+ const e=eqOf(s);const m=o.m||e?.modelo||'';if(!m)return'modelo';
+ const c=o.c||e?.contratante||R.contratante||'';const t=o.t||'';
+ R.itens=[...(R.itens||[]),{s,m,c,t,k:false,...(o.nf?{nf:o.nf}:{}),...(o.po?{po:o.po}:{}),...(o.si?{si:o.si}:{})}];
+ const ch={remessa:R.id,modelo:m,contratante:c||e?.contratante||''};
+ if(!e){ch.estado=t||sitTipo(R.tipo);ch.prestador=R.deTipo==='Prestador'?R.de:'';ch.dataEntrada=today();for(const x of['patrimonio','partNumber','nfCompra'])if(o[x])ch[x]=o[x]}
+ await upEquip(s,ch);return'ok';
+}
+const MSG={vazio:'Digite uma série.',repetido:'Esta série já está na remessa.',modelo:'Série nova: escolha o modelo antes de adicionar.',limite:'Limite de 3.000 equipamentos por remessa.'};
+function bindRemEdit(id){
+ const fm=$('#rf');
+ fm.addEventListener('input',()=>{UI.dirty=true});
+ fm.elements.tipo.addEventListener('change',()=>{if(!R){const s=fm.elements.status;s.innerHTML=`<option>${statusIni(fm.elements.tipo.value)}</option>`}});
+ fm.onsubmit=async ev=>{ev.preventDefault();if(!can('rem'))return;const g=n=>(fm.elements[n]?.value||'').trim();
+  const DE=parseEnd(g('de')),PA=parseEnd(g('para'));
+  if(!DE){toast('De: escolha um prestador de serviço ou contratante da lista');fm.elements.de.focus();return}
+  if(!PA){toast('Para: escolha um prestador de serviço ou contratante da lista');fm.elements.para.focus();return}
+  if(!g('tipo')){toast('Escolha o tipo de remessa');return}
+  if(DE.t===PA.t&&DE.n===PA.n){toast('De e Para não podem ser iguais');return}
+  const deTipo=DE.t,de=DE.n,paraTipo=PA.t,para=PA.n;
+  const before=R?JSON.parse(JSON.stringify(R)):null;const d={...(R||{})};delete d.id;
+  Object.assign(d,{de,deTipo,para,paraTipo,tipo:g('tipo'),status:R?g('status'):statusIni(g('tipo'))});
+  for(const k of['nf','dataNf','volumes','peso','nfCompra','dataNfCompra','previsao','dataEntrega','rastreio','rastreioRev','transportadora','extId','contratante','permitido','destino','obs'])d[k]=g(k);if(R)d.dataSaida=g('dataSaida');
+  if(!d.contratante&&paraTipo==='Contratante')d.contratante=para;if(!d.contratante&&deTipo==='Contratante')d.contratante=de;
+  const nid=R?R.id:nextCode();if(!R){d.abertura=now();d.itens=[]}
+  if(!before||before.status!==d.status)d.hist=[...(d.hist||[]),{s:d.status,at:now(),by:me||''}];
+  if(RM_FIM.includes(d.status)&&!d.fechamento)d.fechamento=now();if(!RM_FIM.includes(d.status))d.fechamento='';
+  if(d.status==='Em Transito'&&!d.dataSaida)d.dataSaida=today();
+  d.atualizado=now();d.por=me||'';
+  const b=$('#rs');b.disabled=true;b.textContent='Salvando…';
+  try{clearTimeout(saveT);saveT=null;await saving;await put('rem',nid,d);R={...d,id:nid};Rid=nid;UI.dirty=false;UI.draft=null;
+   if(before&&before.status!==d.status)await efeitos(R,before);
+   toast(before?'Remessa atualizada':'Remessa '+nid+' criada');if(!before){UI.mode='add';location.hash='rm-'+nid}else render()}
+  catch(e){b.disabled=false;b.textContent=before?'Atualizar':'Criar remessa'}
+ };
+ if(!R)return;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{UI.mode=b.dataset.mode;UI.msg='';render();$('#scan')?.focus()});
+ const scan=$('#scan');const say=m=>{UI.msg=m;const el=$('#smsg');if(el)el.innerHTML=m};
+ if(scan){scan.focus();scan.onkeydown=async e=>{if(e.key!=='Enter')return;e.preventDefault();const s=scan.value.trim();scan.value='';if(!s)return;
+  if(UI.mode==='conf'){const it=itemOf(s);if(!it){say(`<span class="b bad">${esc(s)} não está nesta remessa</span>`);return}if(it.k){say(`<span class="b wait">${esc(s)} já conferido</span>`);return}it.k=true;queueSave();UI.msg=`<span class="b ok">${esc(s)} conferido</span>`;render();return}
+  UI.lastMd=$('#smd').value;UI.lastSit=$('#ssit').value;UI.lastCt=$('#sct').value;
+  const res=await addItem(s,{m:UI.lastMd,t:UI.lastSit,c:UI.lastCt});
+  if(res==='ok'){queueSave();UI.msg=`<span class="b ok">${esc(s)} adicionado (${R.itens.length})</span>`;render()}
+  else say(`<span class="b bad">${esc(s)}: ${res.startsWith('outra:')?'já está na remessa aberta '+esc(res.slice(6)):MSG[res]}</span>`)}}
+ const rif=$('#rif');if(rif)rif.onchange=async()=>{const f=rif.files[0];if(!f)return;const p=$('#rip');p.textContent='Lendo o arquivo…';
+  try{const rows=await readFile(f);const{out,idx}=mapCols(rows,{c:['contractorcode','contratante','codigo do contratante'],m:['modelcode','modelo','codigo do modelo'],s:['serialnumber','numero de serie','serial','sn'],t:['situation','situacao','estado do equipamento'],nf:['invoicenumber','nota fiscal'],po:['po'],si:['si'],patrimonio:['patrimony','patrimonio/rg','patrimonio'],partNumber:['partnumber','part number']});
+   if(!('s' in idx)){p.textContent='Não encontrei a coluna serialNumber (ou Número de Série) no arquivo.';return}
+   const log={arquivo:f.name,tipo:'Ordem de Remessa - Adicionar Equipamento',remessa:R.id,linhas:out.length,sucesso:0,erro:0,data:now(),por:me||'',erros:[]};
+   const cts=new Map(S.contratantes.flatMap(c=>[[norm(c.nome),c.nome],[norm(c.razao),c.nome],[norm(c.doc).replace(/\D/g,''),c.nome]].filter(x=>x[0])));
+   for(const[n,o]of out.entries()){o.t=sitN(o.t)||'';if(o.c)o.c=cts.get(norm(o.c))||cts.get(o.c.replace(/\D/g,''))||o.c;
+    if(o.m&&!S.modelos.some(x=>x.nome===o.m)){const mm=S.modelos.find(x=>norm(x.nome)===norm(o.m));if(mm)o.m=mm.nome;else await put('modelos',sid(o.m),{nome:o.m})}
+    let res;try{res=await addItem(o.s,o)}catch(e){res='banco'}
+    if(res==='ok')log.sucesso++;else{log.erro++;if(log.erros.length<200)log.erros.push(`Linha ${n+2}: ${o.s||'(sem série)'}: ${res.startsWith('outra:')?'já está na remessa aberta '+res.slice(6):MSG[res]||'erro ao gravar'}`)}
+    if(n%10===0)p.textContent=`${n+1} de ${out.length} processados…`}
+   queueSave();await put('imps',genId(),log);UI.mode='add';toast(`Importação: ${log.sucesso} adicionados, ${log.erro} com erro`,6000);
+   UI.msg=log.erro?`<span class="b bad">${log.erro} linhas com erro. Veja os detalhes em Processo de Importação.</span>`:`<span class="b ok">${log.sucesso} equipamentos importados</span>`;render();
+  }catch(e){p.textContent='Não foi possível ler o arquivo.'}};
+ const iq=$('#iq');iq.oninput=()=>{UI.it.q=iq.value;const pos=iq.selectionStart;render();const n=$('#iq');n.focus();n.setSelectionRange(pos,pos)};
+ $('#ic').onchange=e=>{UI.it.conf=e.target.value;render()};
+ const all=$('#iall');if(all)all.onchange=()=>document.querySelectorAll('.isel').forEach(c=>c.checked=all.checked);
+ const irs=$('#irs');if(irs)irs.onclick=()=>{const sel=new Set([...document.querySelectorAll('.isel:checked')].map(c=>c.value));if(!sel.size){toast('Marque os equipamentos a remover');return}R.itens=R.itens.filter(i=>!sel.has(i.s));queueSave();render();toast(sel.size+' removidos')};
+ const ira=$('#ira');if(ira)ira.onclick=ev=>{const b=ev.target;if(!b.dataset.c){b.dataset.c=1;b.textContent='Clique de novo para remover todos';return}R.itens=[];queueSave();render()};
+ $('#ixe').onclick=()=>exportar('Remessa '+R.id,['Contratante','Modelo','Situação','Número de Série','Conferido','Nota Fiscal','PO','SI'],(R.itens||[]).map(i=>[i.c||R.contratante||'',i.m,i.t||sitTipo(R.tipo),i.s,i.k?'Sim':'Não',i.nf||'',i.po||'',i.si||'']));
+ resolveNames();
+}
+const genId=()=>{const d=new Date();return 'IMP'+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.random().toString(36).slice(2,7).toUpperCase()};
+async function efeitos(r,b){
+ const its=r.itens||[];if(!its.length)return;let n=0;const tot=its.length;
+ const go=async fn=>{toast('Atualizando o estoque…',60000);await pool(its,fn,4,d=>{n=d;if(d%25===0)toast(`Atualizando o estoque: ${d} de ${tot}`,60000)});toast(`Estoque atualizado: ${tot} equipamentos`)};
+ if(r.status==='Recebido')await go(i=>upEquip(i.s,{remessa:r.id,modelo:i.m||eqOf(i.s)?.modelo||'',contratante:i.c||r.contratante||eqOf(i.s)?.contratante||'',estado:i.t||sitTipo(r.tipo),prestador:r.paraTipo==='Prestador'?r.para:'',dataUltMov:today()}));
+ else if(r.status==='Em Transito')await go(i=>upEquip(i.s,{remessa:r.id,dataUltMov:today()}));
+ else if(['Recusado','Cancelado'].includes(r.status))await go(i=>upEquip(i.s,{remessa:'',dataUltMov:today()}));
+}
+
+/* ===== 4. CONTROLE DE ESTOQUE ===== */
+function eqFiltered(){const f=UI.ef;const sers=listOf(f.ser).map(norm);const like=norm(f.like);
+ return [...EQ.values()].filter(e=>(!ME.prestador||e.prestador===ME.prestador)&&(!f.md||e.modelo===f.md)&&(!f.es||e.estado===f.es)&&(!f.ct||e.contratante===f.ct)&&(!f.pr||(e.prestador||'Com o contratante')===f.pr)
+  &&(!f.st||eqStatus(e)===f.st)&&(!f.cat||e.categoria===f.cat)&&(!f.rm||String(e.remessa||'')===f.rm.trim())&&(!sers.length||sers.includes(norm(e.serial)))&&(!like||norm(e.serial).includes(like))
+  &&(!f.d1||(e.dataEntrada||'')>=f.d1)&&(!f.d2||(e.dataEntrada||'')<=f.d2)).sort((a,b)=>String(a.serial).localeCompare(String(b.serial)))}
+const ECOLS=[['ID Workfinity',e=>e.wid],['Contratante',e=>e.contratante],['Prestador de Serviço',e=>e.prestador],['Estado do Equipamento',e=>e.estado],['Categoria',e=>e.categoria],['Modelo',e=>e.modelo],['Número de Série',e=>e.serial],['PO',e=>e.po],['SI',e=>e.si],['Código da Ordem de Remessa',e=>e.remessa],['Status',e=>eqStatus(e)],['NF Compra',e=>e.nfCompra],['Patrimônio/RG',e=>e.patrimonio],['Part Number',e=>e.partNumber],['IMEI',e=>e.imei],['Data de Entrada no Estoque',e=>fd(e.dataEntrada)],['Data da Última Movimentação',e=>fd(e.dataUltMov)],['Última Atualização',e=>fd(e.atualizado)]];
+function estoque(){
+ const f=UI.ef,rows=eqFiltered(),pg=pager('est',rows.length,50),shown=rows.slice(pg.from,pg.to);const all=[...EQ.values()];
+ const prs=[...new Set(all.map(e=>e.prestador||'Com o contratante'))].sort();const sts=[...new Set(all.map(eqStatus).filter(Boolean))].sort();
+ const cnt=k=>{const m={};for(const e of rows){const v=k(e)||'—';m[v]=(m[v]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ return `<div class="head"><h1>Controle de Estoque</h1><span class="sp"></span><button id="exe">Exportar</button>${can('est')?'<button class="pri" id="new">Novo</button>':''}</div>
+ <details class="card" style="margin-bottom:14px" open><summary style="cursor:pointer;font-weight:600">Filtros</summary><div class="filters" style="margin-top:12px">
+  <label>Modelo<select data-e="md">${opt(names('modelos').concat([...new Set(all.map(e=>e.modelo))].filter(m=>m&&!names('modelos').includes(m))),f.md)}</select></label>
+  <label>Estado do equipamento<select data-e="es">${opt(ESTADOS,f.es)}</select></label>
+  <label>Status<select data-e="st">${opt(sts,f.st)}</select></label>
+  <label>Contratante<select data-e="ct">${opt(names('contratantes'),f.ct)}</select></label>
+  <label>Prestador de serviço<select data-e="pr">${opt(prs,f.pr)}</select></label>
+  <label>Categoria<select data-e="cat">${opt(CATEG,f.cat)}</select></label>
+  <label>Código da ordem de remessa<input data-e="rm" value="${esc(f.rm)}"></label>
+  <label>Número de série (contém)<input data-e="like" value="${esc(f.like)}"></label>
+  <label>Entrada no estoque de<input type="date" data-e="d1" value="${esc(f.d1)}"></label><label>Entrada até<input type="date" data-e="d2" value="${esc(f.d2)}"></label>
+  <label class="w" style="grid-column:1/-1">Números de série (vários: cole a lista, um por linha ou separados por vírgula)<textarea data-e="ser" rows="2" style="min-height:60px">${esc(f.ser)}</textarea></label>
+ </div><button id="efl">Limpar filtros</button></details>
+ ${pg.html}<div class="meta">${rows.length>pg.to-pg.from?'Use Exportar para a lista completa':''}${f.ser?` · ${listOf(f.ser).length-rows.length>0?`<span class="b bad">${listOf(f.ser).length-rows.length} séries da lista não encontradas</span>`:''}`:''}</div>
+ <div class="chips">${cnt(e=>e.estado).map(([k,n])=>`<span class="b ${k==='Good'?'ok':'bad'}">${esc(k)}: ${n.toLocaleString('pt-BR')}</span>`).join('')}${cnt(e=>e.prestador||'Com o contratante').slice(0,6).map(([k,n])=>`<span class="b">${esc(k)}: ${n.toLocaleString('pt-BR')}</span>`).join('')}</div>
+ ${shown.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nº de série</th><th>Modelo</th><th>Estado</th><th>Status</th><th>Contratante</th><th>Prestador</th><th>Remessa</th><th>Entrada</th><th>Atualizado</th></tr></thead><tbody>${shown.map(e=>`<tr data-id="${esc(e.id)}" tabindex="0"><td class="mono">${esc(e.serial)}</td><td>${esc(e.modelo)}</td><td>${badge(e.estado)}</td><td>${badge(eqStatus(e))}</td><td>${esc(e.contratante)}</td><td>${esc(e.prestador||'Com o contratante')}</td><td class="mono">${esc(e.remessa)}</td><td>${fd(e.dataEntrada)}</td><td>${fd(e.atualizado)}</td></tr>`).join('')}</tbody></table></div>`
+ :`<div class="empty">${EQ.size?'Nenhum equipamento com esses filtros.':ready?'Nenhum equipamento ainda.':'Carregando…'}</div>`}`;
+}
+function bindEstoque(){const f=UI.ef;document.querySelectorAll('[data-e]').forEach(el=>el.addEventListener('change',()=>{f[el.dataset.e]=el.value;pg0('est');render()}));
+ $('#efl').onclick=()=>{UI.ef={};pg0('est');render()};const nb=$('#new');if(nb)nb.onclick=()=>openForm('equip');
+ document.querySelectorAll('#app tbody tr[data-id]').forEach(tr=>{tr.onclick=()=>openForm('equip',tr.dataset.id);tr.onkeydown=e=>{if(e.key==='Enter')tr.onclick()}});
+ $('#exe').onclick=()=>exportar('Controle de Estoque',ECOLS.map(c=>c[0]),eqFiltered().map(e=>ECOLS.map(c=>c[1](e)??'')))}
+
+/* ===== 5. PROCESSO DE IMPORTAÇÃO ===== */
+const IMP={
+ equip:{t:'Equipamento (Controle de Estoque)',m:{serial:['numero de serie','serial','serialnumber','sn'],modelo:['modelo','modelcode'],estado:['estado do equipamento','situation','situacao'],categoria:['categoria'],contratante:['contratante','contractorcode'],prestador:['prestador de servico'],situacao:['status'],remessa:['codigo da ordem de remessa'],dataEntrada:['data de entrada no estoque'],nfCompra:['nf compra'],patrimonio:['patrimonio/rg'],partNumber:['part number','partnumber'],po:['po'],si:['si'],imei:['imei'],wid:['id','id workfinity']},key:'serial'},
+ rem:{t:'Ordem de Remessa - Adicionar Equipamento',m:{}},
+ contratantes:{t:'Contratante',m:{nome:['apelido','nome'],razao:['nome','razao social'],doc:['documento','cnpj','cpf'],cidade:['cidade'],uf:['estado','uf'],ativo:['status']},key:'nome'},
+ prestadores:{t:'Prestador de Serviços',m:{nome:['apelido','nome'],razao:['nome','razao social'],doc:['documento','cnpj','cpf'],cidade:['cidade'],uf:['estado','uf'],ativo:['status']},key:'nome'},
+ modelos:{t:'Modelo',m:{nome:['modelo','nome'],fabricante:['fabricante'],familia:['familia']},key:'nome'}
+};
+const IS={tipo:'rem',rows:null,file:'',run:false,done:0,rm:''};
+function importacao(){
+ if(!can('imp'))return `<div class="head"><h1>Processo de Importação</h1></div><div class="empty">Seu perfil (${esc(ME.perfil)}) não permite importar arquivos.</div>`;
+ const a=IMP[IS.tipo];const mp=IS.rows&&IS.tipo!=='rem'?mapCols(IS.rows,a.m):null;const logs=S.imps.slice().sort((x,y)=>String(y.data).localeCompare(String(x.data)));
+ const abertas=S.rem.filter(r=>!RM_FIM.includes(r.status)).sort((x,y)=>(+y.id)-(+x.id));
+ return `<div class="head"><h1>Processo de Importação</h1></div>
+ <div class="card imp" style="max-width:none">
+  <div class="filters"><label>Tipo<select id="itp">${Object.entries(IMP).map(([k,x])=>`<option value="${k}" ${k===IS.tipo?'selected':''}>${x.t}</option>`).join('')}</select></label>
+  ${IS.tipo==='rem'?`<label>Ordem de remessa (aberta)<select id="irm"><option value="">Selecione…</option>${abertas.map(r=>`<option value="${esc(r.id)}" ${r.id===IS.rm?'selected':''}>${esc(r.id)} · ${esc(r.de)} → ${esc(r.para)} · ${esc(r.tipo)}</option>`).join('')}</select></label>`:''}</div>
+  ${IS.tipo==='rem'?`<p class="note" style="color:var(--ink)">Escolha a remessa e clique em <b>Abrir a remessa para importar</b>. A importação usa o mesmo layout do Workfinity (contractorCode, modelCode, serialNumber, situation).</p><div><button class="pri" id="igo2" ${IS.rm?'':'disabled'}>Abrir a remessa para importar</button></div>`
+  :`<p class="note" style="color:var(--ink)">Arquivo exportado do Workfinity (.xlsx ou .csv). As colunas são reconhecidas pelo nome. Um registro que já existe (mesma ${IS.tipo==='equip'?'série':'nome'}) é atualizado, sem duplicar.</p>
+  <input type="file" id="ifl" accept=".csv,.txt,.xlsx,.xls">
+  ${mp?`<div><b>${mp.out.length.toLocaleString('pt-BR')} linhas prontas</b> em ${esc(IS.file)}<p class="note">Colunas reconhecidas: ${Object.keys(mp.idx).map(esc).join(', ')}</p>
+   ${IS.run||IS.done?`<progress max="${mp.out.length}" value="${IS.done}"></progress><p class="note" id="iprog">${IS.done} de ${mp.out.length}${IS.run?'…':'. Concluído.'}</p>`:''}
+   <button class="pri" id="igo" ${IS.run||!mp.out.length?'disabled':''}>Importar ${mp.out.length.toLocaleString('pt-BR')} linhas</button></div>`:''}`}
+ </div>
+ <h2 style="font-size:21px;margin:26px 0 10px">Histórico de importações</h2>
+ ${logs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Arquivo</th><th>Tipo</th><th>Remessa</th><th class="n">Linhas</th><th class="n">Sucesso</th><th class="n">Erro</th><th>Usuário</th></tr></thead><tbody>${logs.slice(0,100).map(l=>`<tr data-log="${esc(l.id)}" tabindex="0"><td>${fd(l.data)}</td><td>${esc(l.arquivo)}</td><td>${esc(l.tipo)}</td><td class="mono">${esc(l.remessa)}</td><td class="n">${l.linhas}</td><td class="n">${l.sucesso}</td><td class="n">${l.erro?`<span class="b bad">${l.erro}</span>`:0}</td><td>${uid(l.por)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma importação ainda.</div>'}`;
+}
+function bindImp(){
+ const itp=$('#itp');if(!itp)return;itp.onchange=e=>{IS.tipo=e.target.value;IS.rows=null;IS.done=0;render()};
+ const irm=$('#irm');if(irm)irm.onchange=e=>{IS.rm=e.target.value;render()};
+ const g2=$('#igo2');if(g2)g2.onclick=()=>{UI.mode='imp';location.hash='rm-'+IS.rm};
+ if(!can('imp'))return;const ifl=$('#ifl');if(ifl)ifl.onchange=async()=>{const f=ifl.files[0];if(!f)return;toast('Lendo o arquivo…');try{IS.rows=await readFile(f);IS.file=f.name;IS.done=0;render()}catch(e){toast('Não foi possível ler o arquivo',5000)}};
+ document.querySelectorAll('tr[data-log]').forEach(tr=>tr.onclick=()=>{const l=byId('imps',tr.dataset.log);if(!l)return;$('#dlg').innerHTML=`<h2>Importação de ${fd(l.data)}</h2><p class="meta">${esc(l.arquivo)} · ${esc(l.tipo)} · ${l.sucesso} com sucesso · ${l.erro} com erro</p>${(l.erros||[]).length?`<div class="hist">${l.erros.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<p>Sem erros.</p>'}<div class="acts"><button id="fx">Fechar</button></div>`;$('#modal').classList.add('on');$('#fx').onclick=closeM});
+ resolveNames();
+ const go=$('#igo');if(go)go.onclick=async()=>{
+  const tipo=IS.tipo,a=IMP[tipo],{out}=mapCols(IS.rows,a.m);IS.run=true;IS.done=0;render();
+  const log={arquivo:IS.file,tipo:a.t,linhas:out.length,sucesso:0,erro:0,data:now(),por:me||'',erros:[]};const newMods=new Set();
+  const one=async(o,n)=>{try{if(!o[a.key])throw new Error('sem '+a.key);const{wid,...d}=o;if(tipo==='equip'){if(wid)d.wid=wid;if(d.estado)d.estado=sitN(d.estado)||d.estado;if(d.dataEntrada)d.dataEntrada=brDate(d.dataEntrada).slice(0,10);if(!d.categoria)d.categoria='Produto';d.atualizado=now();if(d.modelo&&!S.modelos.some(m=>m.nome===d.modelo))newMods.add(d.modelo)}
+    const id=sid(o[a.key]);const cur=tipo==='equip'?EQ.get(id):byId(tipo,id);const{id:_x,...cd}=cur||{};const full={...cd,...d};await put(tipo,id,full);if(tipo==='equip')EQ.set(id,{...full,id});log.sucesso++}
+   catch(e){log.erro++;if(log.erros.length<200)log.erros.push(`Linha ${n+2}: ${o[a.key]||''}: ${e.message||'erro ao gravar'}`)}
+   IS.done++;if(IS.done%20===0){const pg=document.querySelector('progress');if(pg)pg.value=IS.done;const t=$('#iprog');if(t)t.textContent=IS.done+' de '+out.length+'…'}};
+  let i=0;await Promise.all(Array.from({length:4},async()=>{while(i<out.length){const n=i++;await one(out[n],n)}}));
+  for(const m of newMods)await put('modelos',sid(m),{nome:m}).catch(()=>{});
+  await put('imps',genId(),log).catch(()=>{});IS.run=false;render();toast(`${log.sucesso} importados, ${log.erro} com erro`,6000)};
+}
+
+/* ===== cadastros ===== */
+const CAD={contratantes:'Contratantes',prestadores:'Prestadores de serviço',modelos:'Modelos'};
+function cadastros(){const k=UI.cad,rows=S[k].slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+ const n=x=>k==='modelos'?[...EQ.values()].filter(e=>e.modelo===x.nome).length:k==='prestadores'?[...EQ.values()].filter(e=>e.prestador===x.nome).length:[...EQ.values()].filter(e=>e.contratante===x.nome).length;
+ return `<div class="head"><h1>Cadastros</h1><span class="sp"></span>${can('cad')?'<button class="pri" id="new">Novo</button>':''}</div>
+ <div class="tabs">${Object.entries(CAD).map(([c,t])=>`<button data-c="${c}" aria-pressed="${c===k}">${t} (${S[c].length})</button>`).join('')}</div>
+ ${k==='prestadores'?`<p class="note">O ${PRINC} é o prestador principal: é a base do Recebimento e da Expedição no Dashboard.</p>`:''}
+ ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nome</th>${k==='modelos'?'<th>Fabricante</th><th>Família</th>':'<th>Razão social</th><th>Cidade/UF</th><th>Status</th>'}<th class="n">Equipamentos</th></tr></thead><tbody>${rows.map(r=>`<tr data-id="${esc(r.id)}" tabindex="0"><td><b>${esc(r.nome)}</b></td>${k==='modelos'?`<td>${esc(r.fabricante)}</td><td>${esc(r.familia)}</td>`:`<td>${esc(r.razao)}</td><td>${esc([r.cidade,r.uf].filter(Boolean).join('/'))}</td><td>${badge(r.ativo||'Habilitado').replace('class="b ','class="b ok ')}</td>`}<td class="n">${n(r).toLocaleString('pt-BR')}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ready?'Nenhum cadastro.':'Carregando…'}</div>`}`}
+function bindCad(){document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{UI.cad=b.dataset.c;render()});const nb=$('#new');if(nb)nb.onclick=()=>openForm(UI.cad);document.querySelectorAll('#app tbody tr[data-id]').forEach(tr=>{tr.onclick=()=>openForm(UI.cad,tr.dataset.id)})}
+
+/* ===== USUÁRIOS E PERMISSÕES ===== */
+function usuarios(){
+ if(!can('usr'))return `<div class="head"><h1>Usuários e permissões</h1></div><div class="empty">Somente administradores acessam esta tela.</div>`;
+ const us=S.usuarios.slice();const novos=S.acessos.filter(a=>a.id!==me&&!us.some(u=>u.id===a.id));const vis=id=>S.acessos.find(a=>a.id===id)?.visto;
+ return `<div class="head"><h1>Usuários e permissões</h1></div>
+ <div class="card" style="margin-bottom:18px"><h2>Adicionar usuário</h2><p class="s">Procure pelo nome ou e-mail de um colega. O login é a própria conta do Claude, sem senha separada. A pessoa também precisa receber o Central POS pelo botão <b>Compartilhar</b>: como <b>Colaborador</b> para movimentar, ou como <b>Visualizador</b> para só consultar.</p>
+  <input id="usq" placeholder="Nome ou e-mail" autocomplete="off"><div id="ush" class="fal"></div></div>
+ ${novos.length?`<div class="card" style="margin-bottom:18px"><h2>Abriram o sistema e ainda não têm perfil</h2><p class="s">Hoje eles entram como ${'Operador'} (ou Consulta, se forem Visualizadores). Defina o perfil de cada um.</p>${novos.map(a=>`<div class="meta">${uid(a.id)} · último acesso ${fd(a.visto)} <button type="button" data-add="${esc(a.id)}">Definir perfil</button></div>`).join('')}</div>`:''}
+ ${us.length?`<div class="scroll"><table class="stack"><thead><tr><th>Usuário</th><th>Perfil</th><th>Prestador de serviço</th><th>Habilitado</th><th>Último acesso</th><th></th></tr></thead><tbody>${us.map(u=>`<tr style="cursor:default" data-u="${esc(u.id)}"><td>${uid(u.id)}${u.id===me?' <span class="b">você</span>':''}</td>
+   <td><select data-uf="perfil">${Object.keys(PERFIS).map(p=>`<option ${p===u.perfil?'selected':''}>${p}</option>`).join('')}</select></td>
+   <td><select data-uf="prestador"><option value="">Todos</option>${names('prestadores').map(p=>`<option ${p===u.prestador?'selected':''}>${esc(p)}</option>`).join('')}</select></td>
+   <td><select data-uf="habilitado"><option value="1" ${u.habilitado!==false?'selected':''}>Sim</option><option value="0" ${u.habilitado===false?'selected':''}>Não</option></select></td>
+   <td>${fd(vis(u.id))}</td><td><button type="button" class="danger" data-del="${esc(u.id)}">Remover</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum usuário cadastrado ainda.</div>'}
+ <h2 style="font-size:21px;margin:26px 0 10px">Acessos por perfil</h2>
+ <div class="scroll"><table><thead><tr><th>Perfil</th><th>Dashboard e consultas</th><th>Ordem de Remessa</th><th>Controle de Estoque</th><th>Importação</th><th>Cadastros</th><th>Usuários</th></tr></thead><tbody>${Object.entries(PERFIS).map(([n,x])=>`<tr style="cursor:default"><td><b>${n}</b><br><span class="note">${x.d}</span></td><td>Sim</td>${['rem','est','imp','cad','usr'].map(p=>`<td>${x.p.includes(p)?'<span class="b ok">Sim</span>':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="note">Prestador de serviço: quando preenchido, o usuário só vê as remessas e os equipamentos desse prestador. O dono do sistema é sempre Administrador.</p>`;
+}
+function bindUsuarios(){
+ resolveNames();if(!can('usr'))return;
+ const add=async id=>{try{await put('usuarios',id,{perfil:'Operador',habilitado:true,prestador:'',criado:now(),por:me||''});toast('Usuário adicionado como Operador')}catch(e){toast('Só quem é Editor do Central POS no Claude pode alterar usuários.',6000)}};
+ const q=$('#usq'),box=$('#ush');
+ const show=async v=>{const hs=user?await user.search(v):[];box.innerHTML='';for(const p of hs){if(S.usuarios.some(u=>u.id===p.id))continue;const d=document.createElement('div');d.className='fa';d.textContent=p.name+(p.email?' · '+p.email:'');d.onclick=()=>{q.value='';box.innerHTML='';add(p.id)};box.appendChild(d)}
+  if(!box.children.length&&v)box.innerHTML='<div class="note">Ninguém encontrado. A pessoa precisa ser da sua organização no Claude.</div>'};
+ q.onfocus=()=>show('');q.oninput=()=>show(q.value.trim());
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
+ document.querySelectorAll('tr[data-u]').forEach(tr=>{const id=tr.dataset.u;
+  tr.querySelectorAll('[data-uf]').forEach(s=>s.onchange=async()=>{const u=S.usuarios.find(x=>x.id===id);if(!u)return;const d={...u};delete d.id;
+   const f=s.dataset.uf;d[f]=f==='habilitado'?s.value==='1':s.value;
+   if(id===me&&!ME.owner&&(f==='perfil'&&s.value!=='Administrador'||f==='habilitado'&&s.value==='0')){toast('Você não pode tirar o seu próprio acesso de administrador.');render();return}
+   try{await put('usuarios',id,d);toast('Permissão atualizada')}catch(e){toast('Só quem é Editor do Central POS no Claude pode alterar usuários.',6000);render()}});
+  const del=tr.querySelector('[data-del]');del.onclick=async()=>{if(!del.dataset.c){del.dataset.c=1;del.textContent='Confirmar';return}if(id===me&&!ME.owner){toast('Você não pode remover a si mesmo.');return}try{await db.doc('usuarios/'+id).delete();toast('Usuário removido')}catch(e){toast('Não foi possível remover.')}}});
+}
+
+/* ---------- rotas ---------- */
+const ROUTES={usuarios:[usuarios,bindUsuarios],painel:[painel,bindPainel],remessa:[remList,bindRemList],estoque:[estoque,bindEstoque],importacao:[importacao,bindImp],cadastros:[cadastros,bindCad]};
+const route=()=>{const h=location.hash.slice(1);if(/^rm-[A-Za-z0-9-]+$/.test(h))return h;return ROUTES[h]?h:'painel'};
+let rq=0;
+function render(){
+ RM=new Map(S.rem.map(r=>[String(r.id),r]));calcMe();
+ const r=route();const nav=r.startsWith('rm-')?(r==='rm-nova'?'rm-nova':'remessa'):r;
+ document.querySelectorAll('#side a[href]').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
+ document.querySelectorAll('[data-perm]').forEach(a=>a.hidden=!can(a.dataset.perm));
+ const who=$('#who');if(who)who.textContent=ME.perfil+(ME.prestador?' · '+ME.prestador:'');
+ const sy=scrollY;const act=document.activeElement?.id;
+ if(!ME.hab){$('#app').innerHTML='<div class="empty" style="margin-top:40px"><h2>Acesso desabilitado</h2><p>Seu usuário foi desabilitado no Central POS. Fale com um administrador.</p></div>';return}
+ if(r.startsWith('rm-')){const id=r.slice(3);$('#app').innerHTML=remEdit(id);bindRemEdit(id)}else{$('#app').innerHTML=ROUTES[r][0]();ROUTES[r][1]()}
+ bindPager();
+ scrollTo(0,sy);if(act==='scan')$('#scan')?.focus();
+}
+const soon=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(IS.run&&route()==='importacao')return;if(document.activeElement?.id==='iq')return;render()})};
+let lastHash=location.hash,guard=false;
+addEventListener('hashchange',()=>{
+ if(guard){guard=false;return}
+ const to=location.hash;
+ if(UI.dirty&&lastHash.startsWith('#rm-')&&to!==lastHash){guard=true;location.hash=lastHash;
+  $('#dlg').innerHTML=`<h2>Sair sem salvar?</h2><p>As alterações que você fez nesta remessa não foram salvas.</p><div class="acts"><button id="fx">Cancelar</button><button class="pri" id="lv">Sair</button></div>`;$('#modal').classList.add('on');
+  $('#fx').onclick=closeM;$('#lv').onclick=()=>{UI.dirty=false;UI.draft=null;closeM();location.hash=to};return}
+ lastHash=to;UI.dirty=false;scrollTo(0,0);if(!to.startsWith('#rm-'))Rid=null;if(to==='#rm-nova'){Rid=null;UI.draft=null}render()});
+/* menu lateral pelo logotipo */
+const side=$('#side'),mb=$('#mb');
+const toggleSide=o=>{const open=o??side.hidden;side.hidden=!open;mb.setAttribute('aria-expanded',String(open));document.body.classList.toggle('menu-on',open)};
+mb.onclick=()=>toggleSide();$('#sclose').onclick=()=>toggleSide(false);
+side.addEventListener('click',e=>{const g=e.target.closest('[data-grp]');if(g){g.parentElement.classList.toggle('open');return}const a=e.target.closest('a[href^="#"]');if(a){if(a.dataset.cad)UI.cad=a.dataset.cad;if(a.getAttribute('href')===location.hash)render();toggleSide(false)}});
+$('#scrim').onclick=()=>toggleSide(false);
+/* Find Action: Ctrl+Shift+A */
+const ACTIONS=[['Dashboard','painel'],['Criar Ordem de Remessa','rm-nova','rem'],['Ordem de Remessa','remessa'],['Controle de Estoque','estoque'],['Processos de Importação','importacao','imp'],['Contratante','cadastros','',{cad:'contratantes'}],['Prestador de Serviço','cadastros','',{cad:'prestadores'}],['Modelo','cadastros','',{cad:'modelos'}],['Usuário e permissões','usuarios','usr']];
+function findAction(){
+ toggleSide(false);$('#dlg').innerHTML=`<h2>Find Action</h2><input id="fai" placeholder="Tela, código de remessa ou número de série" autocomplete="off" style="margin:12px 0"><div id="fal" class="fal" role="listbox"></div><p class="note">Setas para escolher, Enter para abrir, Esc para fechar.</p>`;$('#modal').classList.add('on');
+ const inp=$('#fai'),lst=$('#fal');let sel=0,items=[];
+ const draw=()=>{const q=norm(inp.value);items=ACTIONS.filter(a=>(!a[2]||can(a[2]))&&(!q||norm(a[0]).includes(q))).map(a=>({t:a[0],go:()=>{if(a[3]?.cad)UI.cad=a[3].cad;if(location.hash==='#'+a[1])render();else location.hash=a[1]}}));
+  const v=inp.value.trim();if(v){if(RM.has(v))items.unshift({t:'Ordem de Remessa '+v,go:()=>location.hash='rm-'+v});const e=eqOf(v);if(e)items.unshift({t:'Equipamento '+e.serial+' · '+(e.modelo||''),go:()=>openForm('equip',e.id)})}
+  if(sel>=items.length)sel=0;lst.innerHTML=items.map((x,i)=>`<div role="option" class="fa ${i===sel?'on':''}" data-i="${i}">${esc(x.t)}</div>`).join('')||'<div class="note">Nada encontrado.</div>'};
+ const go=i=>{const it=items[i];if(!it)return;closeM();it.go()};
+ inp.oninput=()=>{sel=0;draw()};inp.onkeydown=e=>{if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();go(sel)}};
+ lst.onclick=e=>{const o=e.target.closest('[data-i]');if(o)go(+o.dataset.i)};draw();inp.focus();
+}
+$('#fa').onclick=findAction;
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if((e.ctrlKey||e.metaKey)&&((e.shiftKey&&k==='a')||k==='k')){e.preventDefault();findAction()}});
+$('#qs').onsubmit=e=>{e.preventDefault();const q=$('#qsi').value.trim();if(!q)return;toggleSide(false);
+ if($('#qst').value==='rem'){if(RM.has(q)){location.hash='rm-'+q;return}toast('Remessa '+q+' não encontrada');return}
+ const eq=eqOf(q)||[...EQ.values()].find(x=>norm(x.serial)===norm(q));if(eq){openForm('equip',eq.id);return}
+ const rm=S.rem.find(r=>(r.itens||[]).some(i=>norm(i.s)===norm(q)));if(rm){location.hash='rm-'+rm.id;return}
+ toast('Nada encontrado para "'+q+'"')};
+render();
+
+/* ---------- conexão ---------- */
+(async()=>{
+ const conn=$('#conn');const tm=setTimeout(()=>{conn.textContent='O banco de dados ainda não respondeu. Verifique a conexão; a página continua tentando.'},10000);
+ try{user=await claude.use('user')}catch{}
+ try{me=user?await user.id():null}catch{}
+ claude.use('downloads').then(d=>dl=d).catch(()=>{});
+ try{ME.owner=!!(await user?.isOwner());ME.admin=!!(await user?.canEdit());ME.write=await user?.can('data.write')}catch{}
+ try{db=await claude.use('db')}catch{}
+ if(!db){clearTimeout(tm);conn.textContent='Banco de dados indisponível nesta visualização. Abra a página logado no Claude para ver e salvar os dados.';return}
+ let got=0;const keys=Object.keys(COL);const okSet=new Set();
+ const SORT={contratantes:'nome',prestadores:'nome',modelos:'nome',equip:'serial',rem:'k',imps:'k',usuarios:'k',acessos:'k'};
+ const fail=()=>{clearTimeout(tm);conn.classList.add('on');conn.textContent='Conexão com o banco interrompida. Recarregue a página.'};
+ for(const k of keys){
+  const f=SORT[k],pages=[],afters=[],unsubs=[];
+  const sub=(n,after)=>{afters[n]=after;let q=db.collection(COL[k]).orderBy(f);if(after!=null)q=q.where(f,'>',after);
+   unsubs[n]=q.limit(1000).onSnapshot(s=>{pages[n]=s.docs.map(d=>({...d.data(),id:d.id}));
+    const last=s.size===1000?s.docs[999].data()[f]:null;
+    if(last!==(afters[n+1]??null)||(last!=null&&!unsubs[n+1])){for(let j=n+1;j<unsubs.length;j++){unsubs[j]&&unsubs[j]()}unsubs.length=n+1;pages.length=n+1;afters.length=n+1;if(last!=null)sub(n+1,last)}
+    const seen=new Set();S[k]=pages.flat().filter(r=>!seen.has(r.id)&&seen.add(r.id));
+    if(k==='equip')EQ=new Map(S.equip.map(e=>[e.id,e]));
+    if(n===0&&!s.metadata.fromCache&&!okSet.has(k)){okSet.add(k);got++}
+    if(got>=keys.length&&!ready){ready=true;clearTimeout(tm);conn.classList.remove('on');if(me)put('acessos',me,{visto:now()}).catch(()=>{})}
+    soon()},fail)};
+  sub(0,null);
+ }
+})();
+}
+
+</script>
+</body>
+</html>
