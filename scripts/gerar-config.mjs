@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 // Aceita os nomes criados pela integração Supabase ↔ Vercel e os nomes manuais.
 const e = process.env;
 const url = e.SUPABASE_URL || e.NEXT_PUBLIC_SUPABASE_URL || '';
-const key = e.SUPABASE_ANON_KEY || e.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const key = e.SUPABASE_ANON_KEY || e.SUPABASE_AMON_KEY || e.NEXT_PUBLIC_SUPABASE_ANON_KEY
   || e.SUPABASE_PUBLISHABLE_KEY || e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
 
 if (!url || !key) {
