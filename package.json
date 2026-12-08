@@ -7,8 +7,5 @@
   "scripts": {
     "build": "node scripts/gerar-config.mjs",
     "dev": "node scripts/gerar-config.mjs && npx --yes serve public -l 3000"
-  },
-  "engines": {
-    "node": ">=18"
   }
 }
