@@ -274,7 +274,7 @@ const ESTADOS=['Good','Bad','Irreparável'];
 const CATEG=['Produto','Parte','Componente','Acessório','Insumo'];
 /* setores físicos do CDM-SP e fluxos por modelo (definidos em 09/12/2026) */
 const SETORES=['Recebimento','Higienização','Triagem','Laboratório','Sala Segura','Controle de Qualidade','Expedição','Almoxarifado','Corban Redeflex','Corban Brinks','Administrativo'];
-const ST_INT=['Limpeza','Reparo','Ativação + Chave','Triagem','Controle de Qualidade','Good','Bad','Laudo Sem Condições de Reparo','Disp. Demanda','Expedido','Obsoletos','POS Novo'];
+const ST_INT=['Limpeza','Reparo','Ativação + Chave','Triagem','Controle de Qualidade','Good','Bad','Laudo Sem Condições de Reparo','Disp. Demanda','Envio Reparo Fabricante','Expedido','Obsoletos','POS Novo'];
 const ST_SUG={'Higienização':'Limpeza','Triagem':'Triagem','Laboratório':'Reparo','Sala Segura':'Ativação + Chave','Controle de Qualidade':'Controle de Qualidade','Expedição':'Disp. Demanda'};
 const famOf=m=>{const n=norm(m).replace(/\s+/g,'');return n.includes('move')?'MOVE':n.includes('vx520')?'VX520':'DX'};
 const FAM_TXT={MOVE:'MOVE 5000 (3G e 4G)',DX:'DX8000, X990 PRO, Lane 3000 e Lane 3600',VX520:'VX520'};
