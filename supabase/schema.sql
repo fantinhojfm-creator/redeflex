@@ -17,6 +17,8 @@ create table if not exists public.docs (
   primary key (col, id)
 );
 create index if not exists docs_col_idx on public.docs (col);
+create index if not exists docs_mov_serial_idx on public.docs ((data->>'serial')) where col = 'movimentacoes';
+create index if not exists docs_mov_at_idx on public.docs ((data->>'at')) where col = 'movimentacoes';
 create index if not exists docs_serial_idx on public.docs ((data->>'serial')) where col = 'equipamentos';
 
 -- Nome e e-mail de cada pessoa com login (usado na tela Usuários e nos nomes de quem alterou).
@@ -89,7 +91,7 @@ language sql stable security definer set search_path = public as $$
     when public.e_dono() then 'Administrador'
     else coalesce((
       select case when (d.data->>'habilitado') = 'false' then 'Desabilitado'
-                  when d.data->>'perfil' in ('Administrador','Supervisor','Operador','Consulta') then d.data->>'perfil'
+                  when d.data->>'perfil' in ('Administrador','Supervisor','Operador','Gerente','Consulta') then d.data->>'perfil'
                   else 'Consulta' end
       from public.docs d where d.col = 'usuarios' and d.id = auth.uid()::text
     ), 'Operador')
@@ -130,8 +132,8 @@ create policy docs_cadastros on public.docs for all to authenticated
 -- Operação (remessas, estoque, modelos, importações): Administrador, Supervisor e Operador.
 drop policy if exists docs_operacao on public.docs;
 create policy docs_operacao on public.docs for all to authenticated
-  using (col in ('equipamentos','ordens_remessa','modelos','importacoes') and (select public.meu_perfil()) in ('Administrador','Supervisor','Operador'))
-  with check (col in ('equipamentos','ordens_remessa','modelos','importacoes') and (select public.meu_perfil()) in ('Administrador','Supervisor','Operador'));
+  using (col in ('equipamentos','ordens_remessa','modelos','importacoes','movimentacoes') and (select public.meu_perfil()) in ('Administrador','Supervisor','Operador'))
+  with check (col in ('equipamentos','ordens_remessa','modelos','importacoes','movimentacoes') and (select public.meu_perfil()) in ('Administrador','Supervisor','Operador'));
 
 drop policy if exists pessoas_ler on public.pessoas;
 create policy pessoas_ler on public.pessoas for select to authenticated using (true);

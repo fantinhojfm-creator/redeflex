@@ -237,7 +237,21 @@
   const splitPath = p => { const s = String(p).split('/'); if (s.length !== 2) throw new TypeError('Caminho não suportado: ' + p); return s; };
   const db = {
     collection: p => { if (String(p).includes('/')) throw new TypeError('Caminho não suportado: ' + p); return query(p); },
-    doc: p => { const [c, i] = splitPath(p); return docRef(c, i); }
+    doc: p => { const [c, i] = splitPath(p); return docRef(c, i); },
+    /* Consulta filtrada no servidor, sem carregar a coleção inteira (usada no histórico de movimentações). */
+    fetch: async (col, eq = {}, gte = {}, max = 5000) => {
+      const out = []; const page = 1000;
+      for (let from = 0; from < max; from += page) {
+        let q = sb.from('docs').select('id,data').eq('col', col);
+        for (const [k, v] of Object.entries(eq)) q = q.eq('data->>' + k, String(v));
+        for (const [k, v] of Object.entries(gte)) q = q.gte('data->>' + k, String(v));
+        const { data, error } = await q.order('id').range(from, from + page - 1);
+        if (error) throw mapErr(error);
+        for (const r of data) out.push({ ...(r.data || {}), id: r.id });
+        if (data.length < page) break;
+      }
+      return out;
+    }
   };
 
   /* ---------------- user ---------------- */
@@ -257,7 +271,7 @@
   const user = {
     isOwner: async () => (await meInfo()).owner,
     canEdit: async () => { const m = await meInfo(); return m.owner || m.perfil === 'Administrador'; },
-    can: async name => { const m = await meInfo(); if (name === 'data.write') return m.perfil !== 'Consulta' && m.perfil !== 'Desabilitado'; return false; },
+    can: async name => { const m = await meInfo(); if (name === 'data.write') return !['Consulta', 'Gerente', 'Desabilitado'].includes(m.perfil); return false; },
     id: async () => (await meInfo()).id,
     me: async () => { const m = await meInfo(); return { id: m.id, name: m.name, email: m.email, avatarUrl: '', color: '#AE1921', isOwner: m.owner, canEdit: m.owner || m.perfil === 'Administrador' }; },
     name: async () => (await meInfo()).name,

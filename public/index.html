@@ -122,11 +122,12 @@ kbd{font:600 11.5px Inter,sans-serif;background:#F6F6F6;border:1px solid #D4D5D5
  <form id="qs" class="sq"><label for="qsi">Entre com um código de Ordem de Remessa ou um número de série:</label><select id="qst" aria-label="Tipo de busca"><option value="rem">Ordem de Remessa</option><option value="ser">Número de Série</option></select><input id="qsi" autocomplete="off"></form>
  <nav class="smenu">
   <a href="#painel">Dashboard</a>
+  <a href="#mov" data-perm="mov">Movimentar POS</a>
   <a href="#rm-nova" data-perm="rem">Criar Ordem de Remessa</a>
   <div class="grp open"><button type="button" data-grp>Logística</button><div class="sub"><a href="#remessa">Ordem de Remessa</a><a href="#estoque">Controle de Estoque</a><a href="#importacao" data-perm="imp">Processos de Importação</a></div></div>
   <div class="grp"><button type="button" data-grp>Gerenciar</button><div class="sub"><a href="#cadastros" data-cad="contratantes">Contratante</a><a href="#cadastros" data-cad="prestadores">Prestador de Serviço</a><a href="#cadastros" data-cad="modelos">Modelo</a><a href="#usuarios" data-perm="usr">Usuário e permissões</a></div></div>
  </nav>
- <p class="sver">Central POS · versão 2.1</p>
+ <p class="sver">Central POS · versão 2.2</p>
 </aside>
 <div id="conn" class="on">Conectando ao banco de dados…</div>
 
@@ -155,7 +156,7 @@ a{color:var(--acc)}a>button{color:var(--ink)}summary{min-height:32px}
 </style>
 <main class="wrap" id="app"></main>
 <style>footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}footer .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;padding-block:16px}</style>
-<footer><div class="wrap"><span>Redeflex · Central POS</span><span>Logística e controle de estoque de POS</span><span>Versão 2.1</span></div></footer>
+<footer><div class="wrap"><span>Redeflex · Central POS</span><span>Logística e controle de estoque de POS</span><span>Versão 2.2</span></div></footer>
 
 <style>
 .kpi{background:linear-gradient(156deg,#AE1921 0,#6E0E13 71.4%);color:#FEFEFE;border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:18px 28px;margin-bottom:22px}
@@ -187,6 +188,13 @@ a{color:var(--acc)}a>button{color:var(--ink)}summary{min-height:32px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90vw}
 .imp{display:grid;gap:14px;max-width:900px}
 .note{font-size:13px;color:var(--mute)}
+.mvbox{display:grid;gap:12px}.mvscan input{font-size:22px;min-height:58px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+.mvres{border-radius:12px;padding:14px 16px;font-weight:600;display:none}.mvres.ok{display:block;background:light-dark(#eef3c4,#33370f);color:light-dark(#3d4204,#e3ec7a)}.mvres.err{display:block;background:var(--tint);color:var(--red)}
+.mvres small{display:block;font-weight:500;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px}.chk input{width:auto;min-height:0}
+.tl{display:grid;gap:0;margin-top:10px}.tl div{border-left:3px solid var(--line);padding:6px 0 10px 14px;position:relative}.tl div::before{content:"";position:absolute;left:-7px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--rf)}
+.tl b{font-weight:600}.old{color:var(--red);font-weight:600}
+td.z{color:var(--mute)}
 progress{width:100%;height:10px}
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
@@ -219,10 +227,25 @@ const RM_TIPO=['BAD','ENVIO REPARO FABRICANTE','ENVIO SALA SEGURA','ENVIO SW FAB
 const TRANSP=['AEROSOFT CARGAS AEREAS LTDA','BERTOLINI','CARGO FLY','CORELLI EXPRESS','CORREIOS','CRUZEIRO DO SUL','FEDEX BRASIL','JAMEF TRANSPORTES','PRÓPRIO','REFERENCIAL TRANSPORTADORA','RGF CARGO','RMC TRANSPORTES','TECEA CARGO'];
 const ESTADOS=['Good','Bad','Irreparável'];
 const CATEG=['Produto','Parte','Componente','Acessório','Insumo'];
+/* setores físicos do CDM-SP e fluxos por modelo (definidos em 09/12/2026) */
+const SETORES=['Recebimento','Higienização','Triagem','Laboratório','Sala Segura','Controle de Qualidade','Expedição','Almoxarifado','Corban Redeflex','Corban Brinks','Administrativo'];
+const ST_INT=['Limpeza','Reparo','Ativação + Chave','Triagem','Controle de Qualidade','Good','Bad','Laudo Sem Condições de Reparo','Disp. Demanda','Expedido','Obsoletos','POS Novo'];
+const ST_SUG={'Higienização':'Limpeza','Triagem':'Triagem','Laboratório':'Reparo','Sala Segura':'Ativação + Chave','Controle de Qualidade':'Controle de Qualidade','Expedição':'Disp. Demanda'};
+const famOf=m=>{const n=norm(m).replace(/\s+/g,'');return n.includes('move')?'MOVE':n.includes('vx520')?'VX520':'DX'};
+const FAM_TXT={MOVE:'MOVE 5000 (3G e 4G)',DX:'DX8000, X990 PRO, Lane 3000 e Lane 3600',VX520:'VX520'};
+const SAIDA=['Almoxarifado','Corban Redeflex','Corban Brinks','Administrativo'];
+const FLUXO={
+ MOVE:{'':['Recebimento','Almoxarifado'],'Recebimento':['Higienização','Triagem','Almoxarifado'],'Higienização':['Triagem'],'Triagem':['Laboratório','Controle de Qualidade','Expedição'],'Laboratório':['Sala Segura','Controle de Qualidade'],'Sala Segura':['Controle de Qualidade'],'Controle de Qualidade':['Expedição','Laboratório'],'Expedição':SAIDA,'Almoxarifado':['Controle de Qualidade','Laboratório','Sala Segura']},
+ DX:{'':['Recebimento','Almoxarifado'],'Recebimento':['Higienização','Triagem','Almoxarifado'],'Higienização':['Triagem','Controle de Qualidade'],'Triagem':['Higienização','Expedição'],'Controle de Qualidade':['Expedição'],'Expedição':SAIDA,'Almoxarifado':['Controle de Qualidade','Expedição']},
+ VX520:{'':['Recebimento','Almoxarifado'],'Recebimento':['Higienização','Laboratório','Almoxarifado'],'Higienização':['Laboratório'],'Laboratório':['Expedição'],'Expedição':SAIDA,'Almoxarifado':['Laboratório']}
+};
+const FLUXO_COMUM={'Corban Redeflex':['Expedição'],'Corban Brinks':['Expedição'],'Administrativo':['Almoxarifado','Expedição']};
+const proximos=e=>{const s=e.setor||'';return FLUXO[famOf(e.modelo)][s]||FLUXO_COMUM[s]||[]};
+const diasNo=e=>{if(!e.setorDesde)return null;const t=Date.parse(String(e.setorDesde).replace(' ','T'));return isNaN(t)?null:Math.max(0,Math.floor((Date.now()-t)/864e5))};
 const sitN=s=>{const n=norm(s);return n.startsWith('good')?'Good':n.startsWith('irrep')?'Irreparável':n.startsWith('bad')?'Bad':''};
 const sitTipo=t=>{const n=norm(t);return /irrepar/.test(n)?'Irreparável':/good|novos|retorno reparo|retorno sw/.test(n)?'Good':'Bad'};
 
-const COL={contratantes:'contratantes',prestadores:'prestadores',modelos:'modelos',equip:'equipamentos',rem:'ordens_remessa',imps:'importacoes',usuarios:'usuarios',acessos:'acessos'};
+const COL={contratantes:'contratantes',prestadores:'prestadores',modelos:'modelos',equip:'equipamentos',rem:'ordens_remessa',imps:'importacoes',usuarios:'usuarios',acessos:'acessos',movs:'movimentacoes'};
 const S={};for(const k in COL)S[k]=[];
 const names=k=>S[k].map(r=>r.nome).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
 const byId=(k,id)=>S[k].find(r=>r.id===id);
@@ -233,10 +256,11 @@ const remTotal=r=>(r.itens||[]).length;
 
 /* ---------- banco ---------- */
 let db=null,user=null,me=null,dl=null,ready=false;
-const PERFIS={Administrador:{d:'Acesso total, inclusive Usuários e permissões',p:['rem','est','imp','cad','usr']},Supervisor:{d:'Tudo, menos Usuários e permissões',p:['rem','est','imp','cad']},Operador:{d:'Cria e movimenta remessas, edita o estoque e importa arquivos',p:['rem','est','imp']},Consulta:{d:'Só consulta e exporta',p:[]}};
-const ME={perfil:'Operador',hab:true,prestador:'',owner:false,admin:false,write:null};
+const PERFIS={Administrador:{d:'Acesso total, inclusive Usuários e permissões; movimenta POS de qualquer setor e autoriza exceções ao fluxo',p:['rem','est','imp','cad','usr','mov','fora']},Supervisor:{d:'Tudo, menos Usuários e permissões; movimenta POS de qualquer setor e autoriza exceções ao fluxo',p:['rem','est','imp','cad','mov','fora']},Operador:{d:'Movimenta os POS do seu setor, cria remessas, edita o estoque e importa arquivos',p:['rem','est','imp','mov']},Gerente:{d:'Acompanha o dashboard e as consultas em tempo real; não altera nada',p:[]},Consulta:{d:'Só consulta e exporta',p:[]}};
+const ME={perfil:'Operador',hab:true,prestador:'',setor:'',owner:false,admin:false,write:null};
 const can=x=>ME.hab&&!!PERFIS[ME.perfil]?.p.includes(x);
 function calcMe(){const u=me&&S.usuarios.find(x=>x.id===me);
+ ME.setor=u?.setor||'';
  if(ME.owner){ME.perfil='Administrador';ME.hab=true;ME.prestador=u?.prestador||'';return}
  if(u){ME.perfil=PERFIS[u.perfil]?u.perfil:'Consulta';ME.hab=u.habilitado!==false;ME.prestador=u.prestador||''}
  else{ME.perfil=ME.admin?'Administrador':ME.write===false?'Consulta':'Operador';ME.hab=true;ME.prestador=''}}
@@ -246,7 +270,7 @@ function pager(key,total,def=25){const g=PG[key]||(PG[key]={n:def,p:0});const pa
 function bindPager(){document.querySelectorAll('[data-pg]').forEach(el=>{const g=PG[el.dataset.pg];el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{g.n=+b.dataset.n;g.p=0;render()});el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{g.p+=+b.dataset.p;render();scrollTo(0,0)})})}
 const pg0=k=>{if(PG[k])PG[k].p=0};
 async function put(k,id,data){
- const ref=db.doc(COL[k]+'/'+id);if(['rem','imps','usuarios','acessos'].includes(k))data={...data,k:id};
+ const ref=db.doc(COL[k]+'/'+id);if(['rem','imps','usuarios','acessos','movs'].includes(k))data={...data,k:id};
  for(let t=0;t<4;t++){try{await ref.set(data);return}catch(e){
   if(e?.code==='resource_exhausted'||e?.code==='unavailable'){await sleep(1200+Math.random()*1500);continue}
   if(e?.code==='quota_exceeded'){toast('O banco de dados chegou ao limite de registros.',7000)}
@@ -287,7 +311,7 @@ const F={
  contratantes:[['nome','Nome (apelido)',{req:1}],['razao','Razão social'],['doc','CNPJ / CPF'],['cidade','Cidade'],['uf','UF'],['ativo','Status',{opts:['Habilitado','Desabilitado']}]],
  prestadores:[['nome','Nome (apelido)',{req:1}],['razao','Razão social'],['doc','CNPJ / CPF'],['cidade','Cidade'],['uf','UF'],['ativo','Status',{opts:['Habilitado','Desabilitado']}]],
  modelos:[['nome','Modelo',{req:1}],['fabricante','Fabricante'],['familia','Família',{opts:['POS','PIN PAD','Acessório','Outros']}]],
- equip:[['serial','Número de série',{req:1,lock:1}],['modelo','Modelo',{ref:'modelos',req:1}],['estado','Estado do equipamento',{opts:ESTADOS}],['categoria','Categoria',{opts:CATEG}],['contratante','Contratante',{ref:'contratantes'}],['prestador','Prestador de serviço (onde está)',{ref:'prestadores'}],['remessa','Código da ordem de remessa'],['situacao','Status (quando não há remessa no sistema)'],['dataEntrada','Data de entrada no estoque',{type:'date'}],['nfCompra','NF de compra'],['patrimonio','Patrimônio / RG'],['partNumber','Part Number'],['po','PO'],['si','SI'],['imei','IMEI'],['wid','ID no Workfinity'],['obs','Observação',{area:1}]]
+ equip:[['serial','Número de série',{req:1,lock:1}],['modelo','Modelo',{ref:'modelos',req:1}],['estado','Estado do equipamento',{opts:ESTADOS}],['categoria','Categoria',{opts:CATEG}],['contratante','Contratante',{ref:'contratantes'}],['prestador','Prestador de serviço (onde está)',{ref:'prestadores'}],['remessa','Código da ordem de remessa'],['situacao','Status (quando não há remessa no sistema)'],['setor','Setor no CDM-SP',{opts:SETORES}],['stInt','Status no setor',{opts:ST_INT}],['dataEntrada','Data de entrada no estoque',{type:'date'}],['nfCompra','NF de compra'],['patrimonio','Patrimônio / RG'],['partNumber','Part Number'],['po','PO'],['si','SI'],['imei','IMEI'],['wid','ID no Workfinity'],['obs','Observação',{area:1}]]
 };
 const KT={contratantes:'Contratante',prestadores:'Prestador de serviço',modelos:'Modelo',equip:'Equipamento'};
 function field(rec,[key,label,o={}]){
@@ -346,7 +370,7 @@ function painel(){
  const eqF=eqs.filter(e=>(!p.pr||(e.prestador||'Com o contratante')===p.pr)&&(!p.md||e.modelo===p.md)&&(!p.st||eqStatus(e)===p.st));
  const sts=[...new Set(eqF.map(e=>eqStatus(e)||'Sem status'))].sort();const ems=[...new Set(eqF.map(e=>e.modelo||'Sem modelo'))].sort();
  const allSt=[...new Set(eqs.map(e=>eqStatus(e)).filter(Boolean))].sort();
- return `<div class="head"><h1>Dashboard</h1></div>
+ return `<div class="head"><h1>Dashboard</h1></div>${painelSetores()}
  <div class="card" style="margin-bottom:18px"><h2>Operação no período</h2><p class="s">Recebimento: equipamentos de remessas recebidas no ${PRINC}. Expedição: equipamentos de remessas que saíram do ${PRINC}.</p>
  <div class="filters"><label>Contratante<select id="pct">${opt(names('contratantes'),p.ct)}</select></label><label>Período (início)<input type="date" id="pde" value="${p.de}"></label><label>Período (fim)<input type="date" id="pat" value="${p.ate}"></label></div>
  <div class="kpi"><div><b>${rec.length}</b><span>Recebimento</span><small>equipamentos</small></div><div><b>${exp.length}</b><span>Expedição</span><small>equipamentos</small></div><div><b>${abertas}</b><span>Remessas abertas</span><small>todas as datas</small></div><div><b>${EQ.size}</b><span>Equipamentos</span><small>no controle de estoque</small></div></div>
@@ -361,7 +385,7 @@ function painel(){
   ${ems.length?`<div class="scroll"><table><thead><tr><th>Modelo</th>${sts.map(s=>`<th class="n">${esc(s)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${ems.map(m=>{const x=eqF.filter(e=>(e.modelo||'Sem modelo')===m);return `<tr data-md="${esc(m)}"><td>${esc(m)}</td>${sts.map(s=>`<td class="n">${x.filter(e=>(eqStatus(e)||'Sem status')===s).length.toLocaleString('pt-BR')}</td>`).join('')}<td class="n"><b>${x.length.toLocaleString('pt-BR')}</b></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nada com esses filtros.</div>'}</div>
  </div>`;
 }
-function bindPainel(){const p=UI.pd;const on=(id,k)=>$('#'+id).onchange=e=>{p[k]=e.target.value;render()};on('pct','ct');on('pde','de');on('pat','ate');on('ppr','pr');on('pst','st');on('pmd','md');
+function bindPainel(){bindSetores();const p=UI.pd;const on=(id,k)=>$('#'+id).onchange=e=>{p[k]=e.target.value;render()};on('pct','ct');on('pde','de');on('pat','ate');on('ppr','pr');on('pst','st');on('pmd','md');
  document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{p.pr=b.dataset.pr;render()});
  document.querySelectorAll('tr[data-md]').forEach(tr=>tr.onclick=()=>{UI.ef={ct:p.ct,pr:p.pr,md:tr.dataset.md,st:p.st};location.hash='estoque'})}
 
@@ -533,8 +557,14 @@ const genId=()=>{const d=new Date();return 'IMP'+String(d.getFullYear()).slice(2
 async function efeitos(r,b){
  const its=r.itens||[];if(!its.length)return;let n=0;const tot=its.length;
  const go=async fn=>{toast('Atualizando o estoque…',60000);await pool(its,fn,4,d=>{n=d;if(d%25===0)toast(`Atualizando o estoque: ${d} de ${tot}`,60000)});toast(`Estoque atualizado: ${tot} equipamentos`)};
- if(r.status==='Recebido')await go(i=>upEquip(i.s,{remessa:r.id,modelo:i.m||eqOf(i.s)?.modelo||'',contratante:i.c||r.contratante||eqOf(i.s)?.contratante||'',estado:i.t||sitTipo(r.tipo),prestador:r.paraTipo==='Prestador'?r.para:'',dataUltMov:today()}));
- else if(r.status==='Em Transito')await go(i=>upEquip(i.s,{remessa:r.id,dataUltMov:today()}));
+ const at=now();const stEnt=/NOVOS/i.test(r.tipo||'')?'POS Novo':sitTipo(r.tipo)==='Good'?'Good':'Bad';
+ if(r.status==='Recebido')await go(async i=>{const ant=eqOf(i.s);const noCdm=r.paraTipo==='Prestador'&&r.para===PRINC;
+  await upEquip(i.s,{remessa:r.id,modelo:i.m||ant?.modelo||'',contratante:i.c||r.contratante||ant?.contratante||'',estado:i.t||sitTipo(r.tipo),prestador:r.paraTipo==='Prestador'?r.para:'',dataUltMov:today(),
+   ...(noCdm?{setor:'Recebimento',stInt:stEnt,setorDesde:at,setorPor:me||''}:ant?.setor?{setor:'',stInt:'Expedido',setorDesde:at,setorPor:me||''}:{})});
+  if(noCdm||ant?.setor)await logMov({serial:i.s,modelo:i.m||ant?.modelo||'',de:ant?.setor||'',para:noCdm?'Recebimento':'',status:noCdm?stEnt:'Expedido',ant:ant?.stInt||'',obs:'Remessa '+r.id+(noCdm?' recebida':' entregue em '+r.para),at})});
+ else if(r.status==='Em Transito')await go(async i=>{const ant=eqOf(i.s);const sai=r.de===PRINC&&ant?.setor;
+  await upEquip(i.s,{remessa:r.id,dataUltMov:today(),...(sai?{setor:'',stInt:'Expedido',setorDesde:at,setorPor:me||''}:{})});
+  if(sai)await logMov({serial:i.s,modelo:ant.modelo||'',de:ant.setor,para:'',status:'Expedido',ant:ant.stInt||'',obs:'Saída do CDM-SP na remessa '+r.id,at})});
  else if(['Recusado','Cancelado'].includes(r.status))await go(i=>upEquip(i.s,{remessa:'',dataUltMov:today()}));
 }
 
@@ -542,8 +572,8 @@ async function efeitos(r,b){
 function eqFiltered(){const f=UI.ef;const sers=listOf(f.ser).map(norm);const like=norm(f.like);
  return [...EQ.values()].filter(e=>(!ME.prestador||e.prestador===ME.prestador)&&(!f.md||e.modelo===f.md)&&(!f.es||e.estado===f.es)&&(!f.ct||e.contratante===f.ct)&&(!f.pr||(e.prestador||'Com o contratante')===f.pr)
   &&(!f.st||eqStatus(e)===f.st)&&(!f.cat||e.categoria===f.cat)&&(!f.rm||String(e.remessa||'')===f.rm.trim())&&(!sers.length||sers.includes(norm(e.serial)))&&(!like||norm(e.serial).includes(like))
-  &&(!f.d1||(e.dataEntrada||'')>=f.d1)&&(!f.d2||(e.dataEntrada||'')<=f.d2)).sort((a,b)=>String(a.serial).localeCompare(String(b.serial)))}
-const ECOLS=[['ID Workfinity',e=>e.wid],['Contratante',e=>e.contratante],['Prestador de Serviço',e=>e.prestador],['Estado do Equipamento',e=>e.estado],['Categoria',e=>e.categoria],['Modelo',e=>e.modelo],['Número de Série',e=>e.serial],['PO',e=>e.po],['SI',e=>e.si],['Código da Ordem de Remessa',e=>e.remessa],['Status',e=>eqStatus(e)],['NF Compra',e=>e.nfCompra],['Patrimônio/RG',e=>e.patrimonio],['Part Number',e=>e.partNumber],['IMEI',e=>e.imei],['Data de Entrada no Estoque',e=>fd(e.dataEntrada)],['Data da Última Movimentação',e=>fd(e.dataUltMov)],['Última Atualização',e=>fd(e.atualizado)]];
+  &&(!f.d1||(e.dataEntrada||'')>=f.d1)&&(!f.d2||(e.dataEntrada||'')<=f.d2)&&(!f.se||(f.se==='—'?!e.setor:e.setor===f.se))&&(!f.si||e.stInt===f.si)&&(!f.dias||(e.setor&&(diasNo(e)??0)>=+f.dias))).sort((a,b)=>String(a.serial).localeCompare(String(b.serial)))}
+const ECOLS=[['ID Workfinity',e=>e.wid],['Contratante',e=>e.contratante],['Prestador de Serviço',e=>e.prestador],['Estado do Equipamento',e=>e.estado],['Categoria',e=>e.categoria],['Modelo',e=>e.modelo],['Número de Série',e=>e.serial],['PO',e=>e.po],['SI',e=>e.si],['Código da Ordem de Remessa',e=>e.remessa],['Status',e=>eqStatus(e)],['Setor (CDM-SP)',e=>e.setor],['Status no setor',e=>e.stInt],['No setor desde',e=>fd(e.setorDesde)],['NF Compra',e=>e.nfCompra],['Patrimônio/RG',e=>e.patrimonio],['Part Number',e=>e.partNumber],['IMEI',e=>e.imei],['Data de Entrada no Estoque',e=>fd(e.dataEntrada)],['Data da Última Movimentação',e=>fd(e.dataUltMov)],['Última Atualização',e=>fd(e.atualizado)]];
 function estoque(){
  const f=UI.ef,rows=eqFiltered(),pg=pager('est',rows.length,50),shown=rows.slice(pg.from,pg.to);const all=[...EQ.values()];
  const prs=[...new Set(all.map(e=>e.prestador||'Com o contratante'))].sort();const sts=[...new Set(all.map(eqStatus).filter(Boolean))].sort();
@@ -555,6 +585,9 @@ function estoque(){
   <label>Status<select data-e="st">${opt(sts,f.st)}</select></label>
   <label>Contratante<select data-e="ct">${opt(names('contratantes'),f.ct)}</select></label>
   <label>Prestador de serviço<select data-e="pr">${opt(prs,f.pr)}</select></label>
+  <label>Setor (CDM-SP)<select data-e="se">${opt([...SETORES,'—'],f.se)}</select></label>
+  <label>Status no setor<select data-e="si">${opt(ST_INT,f.si)}</select></label>
+  <label>Parado no setor há pelo menos (dias)<input type="number" min="0" data-e="dias" value="${esc(f.dias)}"></label>
   <label>Categoria<select data-e="cat">${opt(CATEG,f.cat)}</select></label>
   <label>Código da ordem de remessa<input data-e="rm" value="${esc(f.rm)}"></label>
   <label>Número de série (contém)<input data-e="like" value="${esc(f.like)}"></label>
@@ -563,7 +596,7 @@ function estoque(){
  </div><button id="efl">Limpar filtros</button></details>
  ${pg.html}<div class="meta">${rows.length>pg.to-pg.from?'Use Exportar para a lista completa':''}${f.ser?` · ${listOf(f.ser).length-rows.length>0?`<span class="b bad">${listOf(f.ser).length-rows.length} séries da lista não encontradas</span>`:''}`:''}</div>
  <div class="chips">${cnt(e=>e.estado).map(([k,n])=>`<span class="b ${k==='Good'?'ok':'bad'}">${esc(k)}: ${n.toLocaleString('pt-BR')}</span>`).join('')}${cnt(e=>e.prestador||'Com o contratante').slice(0,6).map(([k,n])=>`<span class="b">${esc(k)}: ${n.toLocaleString('pt-BR')}</span>`).join('')}</div>
- ${shown.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nº de série</th><th>Modelo</th><th>Estado</th><th>Status</th><th>Contratante</th><th>Prestador</th><th>Remessa</th><th>Entrada</th><th>Atualizado</th></tr></thead><tbody>${shown.map(e=>`<tr data-id="${esc(e.id)}" tabindex="0"><td class="mono">${esc(e.serial)}</td><td>${esc(e.modelo)}</td><td>${badge(e.estado)}</td><td>${badge(eqStatus(e))}</td><td>${esc(e.contratante)}</td><td>${esc(e.prestador||'Com o contratante')}</td><td class="mono">${esc(e.remessa)}</td><td>${fd(e.dataEntrada)}</td><td>${fd(e.atualizado)}</td></tr>`).join('')}</tbody></table></div>`
+ ${shown.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nº de série</th><th>Modelo</th><th>Estado</th><th>Status</th><th>Setor</th><th>Status no setor</th><th>Contratante</th><th>Prestador</th><th>Remessa</th><th>Atualizado</th></tr></thead><tbody>${shown.map(e=>`<tr data-id="${esc(e.id)}" tabindex="0"><td class="mono">${esc(e.serial)}</td><td>${esc(e.modelo)}</td><td>${badge(e.estado)}</td><td>${badge(eqStatus(e))}</td><td>${esc(e.setor||'—')}${e.setor&&diasNo(e)!=null?` <span class="note">${diasNo(e)}d</span>`:''}</td><td>${e.stInt?badge(e.stInt):'—'}</td><td>${esc(e.contratante)}</td><td>${esc(e.prestador||'Com o contratante')}</td><td class="mono">${esc(e.remessa)}</td><td>${fd(e.atualizado)}</td></tr>`).join('')}</tbody></table></div>`
  :`<div class="empty">${EQ.size?'Nenhum equipamento com esses filtros.':ready?'Nenhum equipamento ainda.':'Carregando…'}</div>`}`;
 }
 function bindEstoque(){const f=UI.ef;document.querySelectorAll('[data-e]').forEach(el=>el.addEventListener('change',()=>{f[el.dataset.e]=el.value;pg0('est');render()}));
@@ -635,18 +668,19 @@ function usuarios(){
  <div class="card" style="margin-bottom:18px"><h2>Adicionar usuário</h2><p class="s">Procure pelo nome ou e-mail de um colega. O login é a própria conta do Claude, sem senha separada. A pessoa também precisa receber o Central POS pelo botão <b>Compartilhar</b>: como <b>Colaborador</b> para movimentar, ou como <b>Visualizador</b> para só consultar.</p>
   <input id="usq" placeholder="Nome ou e-mail" autocomplete="off"><div id="ush" class="fal"></div></div>
  ${novos.length?`<div class="card" style="margin-bottom:18px"><h2>Abriram o sistema e ainda não têm perfil</h2><p class="s">Hoje eles entram como ${'Operador'} (ou Consulta, se forem Visualizadores). Defina o perfil de cada um.</p>${novos.map(a=>`<div class="meta">${uid(a.id)} · último acesso ${fd(a.visto)} <button type="button" data-add="${esc(a.id)}">Definir perfil</button></div>`).join('')}</div>`:''}
- ${us.length?`<div class="scroll"><table class="stack"><thead><tr><th>Usuário</th><th>Perfil</th><th>Prestador de serviço</th><th>Habilitado</th><th>Último acesso</th><th></th></tr></thead><tbody>${us.map(u=>`<tr style="cursor:default" data-u="${esc(u.id)}"><td>${uid(u.id)}${u.id===me?' <span class="b">você</span>':''}</td>
+ ${us.length?`<div class="scroll"><table class="stack"><thead><tr><th>Usuário</th><th>Perfil</th><th>Setor (CDM-SP)</th><th>Prestador de serviço</th><th>Habilitado</th><th>Último acesso</th><th></th></tr></thead><tbody>${us.map(u=>`<tr style="cursor:default" data-u="${esc(u.id)}"><td>${uid(u.id)}${u.id===me?' <span class="b">você</span>':''}</td>
    <td><select data-uf="perfil">${Object.keys(PERFIS).map(p=>`<option ${p===u.perfil?'selected':''}>${p}</option>`).join('')}</select></td>
+   <td><select data-uf="setor"><option value="">Todos / nenhum</option>${SETORES.map(x=>`<option ${x===u.setor?'selected':''}>${esc(x)}</option>`).join('')}</select></td>
    <td><select data-uf="prestador"><option value="">Todos</option>${names('prestadores').map(p=>`<option ${p===u.prestador?'selected':''}>${esc(p)}</option>`).join('')}</select></td>
    <td><select data-uf="habilitado"><option value="1" ${u.habilitado!==false?'selected':''}>Sim</option><option value="0" ${u.habilitado===false?'selected':''}>Não</option></select></td>
    <td>${fd(vis(u.id))}</td><td><button type="button" class="danger" data-del="${esc(u.id)}">Remover</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum usuário cadastrado ainda.</div>'}
  <h2 style="font-size:21px;margin:26px 0 10px">Acessos por perfil</h2>
- <div class="scroll"><table><thead><tr><th>Perfil</th><th>Dashboard e consultas</th><th>Ordem de Remessa</th><th>Controle de Estoque</th><th>Importação</th><th>Cadastros</th><th>Usuários</th></tr></thead><tbody>${Object.entries(PERFIS).map(([n,x])=>`<tr style="cursor:default"><td><b>${n}</b><br><span class="note">${x.d}</span></td><td>Sim</td>${['rem','est','imp','cad','usr'].map(p=>`<td>${x.p.includes(p)?'<span class="b ok">Sim</span>':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- <p class="note">Prestador de serviço: quando preenchido, o usuário só vê as remessas e os equipamentos desse prestador. O dono do sistema é sempre Administrador.</p>`;
+ <div class="scroll"><table><thead><tr><th>Perfil</th><th>Dashboard e consultas</th><th>Movimentar POS</th><th>Ordem de Remessa</th><th>Controle de Estoque</th><th>Importação</th><th>Cadastros</th><th>Usuários</th></tr></thead><tbody>${Object.entries(PERFIS).map(([n,x])=>`<tr style="cursor:default"><td><b>${n}</b><br><span class="note">${x.d}</span></td><td>Sim</td>${['mov','rem','est','imp','cad','usr'].map(p=>`<td>${x.p.includes(p)?'<span class="b ok">Sim</span>':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="note">Setor: o Operador só movimenta os POS que estão no setor dele (sem setor, movimenta de qualquer setor, sempre dentro do fluxo). Prestador de serviço: quando preenchido, o usuário só vê as remessas e os equipamentos desse prestador. O dono do sistema é sempre Administrador.</p>`;
 }
 function bindUsuarios(){
  resolveNames();if(!can('usr'))return;
- const add=async id=>{try{await put('usuarios',id,{perfil:'Operador',habilitado:true,prestador:'',criado:now(),por:me||''});toast('Usuário adicionado como Operador')}catch(e){toast('Só quem é Editor do Central POS no Claude pode alterar usuários.',6000)}};
+ const add=async id=>{try{await put('usuarios',id,{perfil:'Operador',habilitado:true,prestador:'',setor:'',criado:now(),por:me||''});toast('Usuário adicionado como Operador')}catch(e){toast('Só quem é Editor do Central POS no Claude pode alterar usuários.',6000)}};
  const q=$('#usq'),box=$('#ush');
  const show=async v=>{const hs=user?await user.search(v):[];box.innerHTML='';for(const p of hs){if(S.usuarios.some(u=>u.id===p.id))continue;const d=document.createElement('div');d.className='fa';d.textContent=p.name+(p.email?' · '+p.email:'');d.onclick=()=>{q.value='';box.innerHTML='';add(p.id)};box.appendChild(d)}
   if(!box.children.length&&v)box.innerHTML='<div class="note">Ninguém encontrado. A pessoa precisa ser da sua organização no Claude.</div>'};
@@ -660,23 +694,117 @@ function bindUsuarios(){
   const del=tr.querySelector('[data-del]');del.onclick=async()=>{if(!del.dataset.c){del.dataset.c=1;del.textContent='Confirmar';return}if(id===me&&!ME.owner){toast('Você não pode remover a si mesmo.');return}try{await db.doc('usuarios/'+id).delete();toast('Usuário removido')}catch(e){toast('Não foi possível remover.')}}});
 }
 
+
+/* ===== 7. SETORES DO CDM-SP: Movimentar POS ===== */
+UI.mv={para:'',st:'',obs:'',fora:false,log:[],last:null,q:'',hist:null,rec:{}};
+UI.sd={md:'',dias:3};UI.hoje={t:0,rows:[],busy:0};
+async function logMov(d){const id=sid(d.serial)+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await put('movs',id,{...d,por:me||'',at:d.at||now()})}
+async function fetchMovs(eq={},gte={}){
+ if(db.fetch)return db.fetch(COL.movs,eq,gte);
+ let q=db.collection(COL.movs);for(const k in eq)q=q.where(k,'==',eq[k]);for(const k in gte)q=q.where(k,'>=',gte[k]);
+ const r=await q.get();return r.docs.map(d=>({...d.data(),id:d.id}))}
+function carregarHoje(){const h=UI.hoje;if(h.busy||!db)return;h.busy=1;
+ fetchMovs({},{at:today()}).then(r=>{UI.hoje={t:Date.now(),rows:r,busy:0};soon()}).catch(()=>{h.t=Date.now();h.busy=0})}
+let actx=null;
+function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'sine':'square';o.frequency.value=ok?880:220;g.gain.value=.07;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.09:.32))}catch{}}
+const setoresMeus=()=>ME.setor?[...new Set(Object.values(FLUXO).flatMap(f=>f[ME.setor]||[]).concat(FLUXO_COMUM[ME.setor]||[]))]:[];
+function consultaPOS(){const h=UI.mv.hist;const e=h?.e&&(eqOf(h.e.serial)||h.e);
+ return `<div class="card" style="margin-top:18px"><h2>Consultar POS</h2><p class="s">Onde está, com que status e por onde passou dentro do ${PRINC}</p>
+ <form id="mvqf" class="filters" style="grid-template-columns:1fr auto"><input id="mvq" placeholder="Número de série" autocomplete="off" value="${esc(UI.mv.q)}" aria-label="Número de série para consultar"><button class="pri">Consultar</button></form>
+ ${!h?'':!e?`<div class="empty">${esc(h.err||'')}</div>`:`<div class="meta"><b class="mono">${esc(e.serial)}</b> · ${esc(e.modelo||'Sem modelo')} · fluxo ${esc(FAM_TXT[famOf(e.modelo)])}</div>
+  <div class="chips"><span class="b">Setor: ${esc(e.setor||'fora dos setores')}</span>${e.stInt?badge(e.stInt):''}${e.setor&&diasNo(e)!=null?`<span class="b ${diasNo(e)>=UI.sd.dias?'bad':''}">${diasNo(e)} dia(s) no setor</span>`:''}<span class="b">Próximos: ${esc(proximos(e).join(', ')||'—')}</span></div>
+  ${h.load?'<p class="note">Carregando o histórico…</p>':h.err?`<p class="note">${esc(h.err)}</p>`:h.rows.length?`<div class="tl">${h.rows.map(r=>`<div><b>${esc(r.para||'Saída do '+PRINC)}</b> ${badge(r.status)} ${r.fora?'<span class="b bad">fora do fluxo</span>':''}<br><span class="note">${fd(r.at)} · de ${esc(r.de||'entrada')} · por ${r.por?uid(r.por):'sistema'}${r.obs?' · '+esc(r.obs):''}</span></div>`).join('')}</div>`:'<p class="note">Nenhuma movimentação registrada ainda.</p>'}`}
+ </div>`}
+function movPOS(){
+ const head=`<div class="head"><h1>Movimentar POS</h1><span class="sp"></span>${ME.setor?`<span class="b">Seu setor: ${esc(ME.setor)}</span>`:can('fora')?'<span class="b">Todos os setores</span>':''}</div>`;
+ if(!can('mov'))return head+`<div class="empty">Seu perfil (${esc(ME.perfil)}) só consulta. A movimentação é feita pelos colaboradores dos setores.</div>`+consultaPOS();
+ const m=UI.mv;const meus=setoresMeus();const o=x=>`<option ${x===m.para?'selected':''} value="${esc(x)}">${esc(x)}${x===ME.setor?' (só mudar o status)':''}</option>`;
+ const optSet='<option value="">Selecione…</option>'+(meus.length?`<optgroup label="Próximos do setor ${esc(ME.setor)}">${[...meus,ME.setor].map(o).join('')}</optgroup><optgroup label="Outros setores (fora do fluxo)">${SETORES.filter(x=>x!==ME.setor&&!meus.includes(x)).map(o).join('')}</optgroup>`:SETORES.map(o).join(''));
+ const L=m.last;const okN=m.log.filter(x=>x.ok).length;
+ return head+`<div class="cards">
+ <div class="card mvbox"><h2>Movimentação</h2><p class="s" style="margin:0">Escolha uma vez o próximo setor e o status. Depois leia as séries com o leitor: cada leitura é gravada na hora.</p>
+  <div class="filters" style="margin:0"><label>Próximo setor<select id="mvp">${optSet}</select></label><label>Status do POS<select id="mvs"><option value="">Selecione…</option>${ST_INT.map(x=>`<option ${x===m.st?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  <label>Observação (opcional, vai para todas as leituras)<input id="mvo" value="${esc(m.obs)}" autocomplete="off"></label>
+  ${can('fora')?`<label class="chk"><input type="checkbox" id="mvf" ${m.fora?'checked':''}> Permitir movimentação fora do fluxo (fica registrada como exceção)</label>`:''}
+  <label class="mvscan">Número de série (leia e tecle Enter)<input id="scan" autocomplete="off" inputmode="text" ${m.para&&m.st?'':'disabled placeholder="Escolha o setor e o status"'}></label>
+  <div id="mvr" class="mvres ${L?(L.ok?'ok':'err'):''}" role="status" aria-live="polite">${L?esc(L.t)+(L.sub?`<small>${esc(L.sub)}</small>`:''):''}</div>
+ </div>
+ <div class="card"><h2>Leituras desta sessão</h2><p class="s">${okN} movimentado(s)${m.log.length-okN?` · ${m.log.length-okN} com erro`:''}</p>
+  ${m.log.length?`<div class="scroll"><table><thead><tr><th>Hora</th><th>Série</th><th>Modelo</th><th>De → Para</th><th>Resultado</th></tr></thead><tbody>${m.log.map(x=>`<tr style="cursor:default"><td>${esc(x.h)}</td><td class="mono">${esc(x.s)}</td><td>${esc(x.mo)}</td><td>${x.ok?`${esc(x.de||'entrada')} → ${esc(x.para)}<br>${badge(x.st)}`:'—'}</td><td>${x.ok?'<span class="b ok">OK</span>':`<span class="b bad">Erro</span> <span class="note">${esc(x.t)}</span>`}</td></tr>`).join('')}</tbody></table></div>${m.log.length?'<button id="mvclr" style="margin-top:10px">Limpar lista</button>':''}`:'<div class="empty">Nenhuma leitura ainda.</div>'}
+ </div></div>`+consultaPOS();
+}
+let mvFila=Promise.resolve();
+const lerMov=v=>(mvFila=mvFila.then(()=>moverUm(v)).catch(()=>{}));
+async function moverUm(v){
+ const m=UI.mv;
+ const res=(ok,t,sub,e,de)=>{m.log.unshift({h:now().slice(11),s:e?.serial||v,mo:e?.modelo||'',de:de??e?.setor??'',para:m.para,st:m.st,ok,t});if(m.log.length>80)m.log.length=80;m.last={ok,t,sub};beep(ok);render()};
+ if(!m.para||!m.st)return res(false,'Escolha o próximo setor e o status antes de ler.','',null);
+ const e=eqOf(v)||[...EQ.values()].find(x=>norm(x.serial)===norm(v));
+ if(!e)return res(false,`A série ${v} não está no Controle de Estoque.`,'Ela entra no sistema pela Ordem de Remessa ou pela Importação.');
+ if(m.rec[e.serial]&&Date.now()-m.rec[e.serial]<2500)return;
+ const atual=e.setor||'';
+ if(!can('fora')&&ME.setor&&atual!==ME.setor&&!(!atual&&FLUXO.MOVE[''].includes(ME.setor)))return res(false,`${e.serial} está em ${atual||'nenhum setor'}, não no seu setor (${ME.setor}).`,'Quem movimenta é o setor onde o POS está agora.',e);
+ const prox=proximos(e);const dentro=m.para===atual||prox.includes(m.para);
+ if(!dentro&&!(can('fora')&&m.fora))return res(false,`Fora do fluxo do ${e.modelo||'modelo'}: de ${atual||'entrada'} o POS segue para ${prox.join(', ')||'—'}.`,can('fora')?'Para registrar uma exceção, marque "Permitir movimentação fora do fluxo".':'Se for uma exceção, fale com o Supervisor.',e);
+ if(atual===m.para&&e.stInt===m.st)return res(false,`${e.serial} já está em ${atual} com o status ${m.st}.`,'',e);
+ try{const at=now();
+  await upEquip(e.serial,{setor:m.para,stInt:m.st,setorDesde:atual===m.para?(e.setorDesde||at):at,setorPor:me||'',dataUltMov:today()});
+  await logMov({serial:e.serial,modelo:e.modelo||'',de:atual,para:m.para,status:m.st,ant:e.stInt||'',obs:m.obs||'',fora:!dentro,at});
+  m.rec[e.serial]=Date.now();UI.hoje.t=0;if(UI.mv.hist?.e?.serial===e.serial)UI.mv.hist=null;
+  res(true,`${e.serial} → ${m.para} · ${m.st}`,[e.modelo,atual?'saiu de '+atual:'',dentro?'':'exceção ao fluxo registrada'].filter(Boolean).join(' · '),e,atual);
+ }catch(err){res(false,`Não foi possível gravar ${e.serial}.`,err?.code==='invalid_argument'?'Seu usuário não tem permissão para movimentar.':'Verifique a conexão e leia de novo.',e)}
+}
+async function consultar(v){const m=UI.mv;m.q=v;const e=eqOf(v)||[...EQ.values()].find(x=>norm(x.serial)===norm(v));
+ if(!e){m.hist={err:`A série ${v} não está no Controle de Estoque.`};render();return}
+ m.hist={e,load:1};render();
+ try{const rows=await fetchMovs({serial:e.serial});rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));m.hist={e,rows}}catch{m.hist={e,err:'Não foi possível ler o histórico agora.'}}
+ render()}
+function bindMov(){
+ const m=UI.mv;const f=$('#mvqf');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#mvq').value.trim();if(v)consultar(v)};
+ resolveNames();if(!can('mov'))return;
+ $('#mvp').onchange=e=>{m.para=e.target.value;if(ST_SUG[m.para])m.st=ST_SUG[m.para];m.last=null;render();$('#scan')?.focus()};
+ $('#mvs').onchange=e=>{m.st=e.target.value;render();$('#scan')?.focus()};
+ $('#mvo').oninput=e=>m.obs=e.target.value;
+ const fx=$('#mvf');if(fx)fx.onchange=()=>{m.fora=fx.checked;$('#scan')?.focus()};
+ const c=$('#mvclr');if(c)c.onclick=()=>{m.log=[];m.last=null;render()};
+ const sc=$('#scan');sc.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const v=sc.value.trim();sc.value='';if(v)lerMov(v)};
+ if(!document.activeElement||document.activeElement===document.body)sc.focus();
+}
+function painelSetores(){
+ const sd=UI.sd,p=UI.pd;if(Date.now()-UI.hoje.t>60000)carregarHoje();
+ const all=[...EQ.values()].filter(e=>e.setor&&(!p.ct||e.contratante===p.ct));const cdm=all.filter(e=>!sd.md||e.modelo===sd.md);
+ const sts=ST_INT.filter(x=>cdm.some(e=>e.stInt===x));const semSt=cdm.some(e=>!e.stInt);
+ const par=e=>(diasNo(e)??0)>=sd.dias;const nPar=cdm.filter(par).length;
+ const H=UI.hoje.rows.filter(r=>r.para);const porSet={},porCol={};for(const r of H){porSet[r.para]=(porSet[r.para]||0)+1;porCol[r.por||'']=(porCol[r.por||'']||0)+1}
+ const bars=(o,lab)=>{const a=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,12);const mx=Math.max(1,...a.map(x=>x[1]));return a.length?`<div class="bars">${a.map(([k,n])=>`<div class="bar"><span>${lab(k)}</span><div class="track"><i class="c2" style="width:${n/mx*100}%"></i></div><span class="mono">${n}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma movimentação hoje.</div>'};
+ return `<div class="card" style="margin-bottom:18px"><h2>${PRINC} por setor</h2><p class="s">Onde está cada POS dentro do ${PRINC} e com que status. Atualiza sozinho a cada movimentação.</p>
+ <div class="filters"><label>Modelo<select id="sdm">${opt([...new Set(all.map(e=>e.modelo).filter(Boolean))].sort(),sd.md)}</select></label><label>Alerta de POS parado (dias no setor)<input type="number" id="sdd" min="1" value="${sd.dias}"></label></div>
+ <div class="kpi"><div><b>${cdm.length.toLocaleString('pt-BR')}</b><span>POS nos setores</span><small>${sd.md?esc(sd.md):'todos os modelos'}</small></div><div><b>${nPar.toLocaleString('pt-BR')}</b><span>Parados</span><small>há ${sd.dias} dia(s) ou mais</small></div><div><b>${H.length.toLocaleString('pt-BR')}</b><span>Movimentações hoje</span><small>leituras gravadas</small></div><div><b>${Object.keys(porCol).length}</b><span>Colaboradores</span><small>movimentaram hoje</small></div></div>
+ <div class="scroll"><table><thead><tr><th>Setor</th>${sts.map(x=>`<th class="n">${esc(x)}</th>`).join('')}${semSt?'<th class="n">Sem status</th>':''}<th class="n">Total</th><th class="n">Parados</th></tr></thead><tbody>${SETORES.map(se=>{const x=cdm.filter(e=>e.setor===se);const np=x.filter(par).length;
+  return `<tr data-se="${esc(se)}"><td>${esc(se)}</td>${sts.map(st=>{const n=x.filter(e=>e.stInt===st).length;return `<td class="n ${n?'':'z'}">${n?n.toLocaleString('pt-BR'):'·'}</td>`}).join('')}${semSt?`<td class="n">${x.filter(e=>!e.stInt).length||'·'}</td>`:''}<td class="n"><b>${x.length.toLocaleString('pt-BR')}</b></td><td class="n">${np?`<a href="#estoque" data-par="${esc(se)}" class="old">${np}</a>`:'·'}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="cards" style="margin-top:18px"><div><h3 style="font-size:16px;margin-bottom:8px">Hoje, por setor de destino</h3>${bars(porSet,k=>esc(k))}</div><div><h3 style="font-size:16px;margin-bottom:8px">Hoje, por colaborador</h3>${bars(porCol,k=>k?uid(k):'Sistema (remessas)')}</div></div>
+ </div>`}
+function bindSetores(){const sd=UI.sd;const m=$('#sdm');if(!m)return;m.onchange=e=>{sd.md=e.target.value;render()};$('#sdd').onchange=e=>{sd.dias=Math.max(1,+e.target.value||1);render()};
+ document.querySelectorAll('tr[data-se]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('[data-par]'))return;UI.ef={se:tr.dataset.se,md:sd.md};location.hash='estoque'});
+ document.querySelectorAll('[data-par]').forEach(a=>a.onclick=e=>{e.preventDefault();UI.ef={se:a.dataset.par,md:sd.md,dias:String(sd.dias)};location.hash='estoque'});resolveNames()}
+
 /* ---------- rotas ---------- */
-const ROUTES={usuarios:[usuarios,bindUsuarios],painel:[painel,bindPainel],remessa:[remList,bindRemList],estoque:[estoque,bindEstoque],importacao:[importacao,bindImp],cadastros:[cadastros,bindCad]};
-const route=()=>{const h=location.hash.slice(1);if(/^rm-[A-Za-z0-9-]+$/.test(h))return h;return ROUTES[h]?h:'painel'};
+const ROUTES={mov:[movPOS,bindMov],usuarios:[usuarios,bindUsuarios],painel:[painel,bindPainel],remessa:[remList,bindRemList],estoque:[estoque,bindEstoque],importacao:[importacao,bindImp],cadastros:[cadastros,bindCad]};
+const route=()=>{const h=location.hash.slice(1);if(/^rm-[A-Za-z0-9-]+$/.test(h))return h;if(!h&&ME.setor&&can('mov'))return 'mov';return ROUTES[h]?h:'painel'};
 let rq=0;
 function render(){
  RM=new Map(S.rem.map(r=>[String(r.id),r]));calcMe();
  const r=route();const nav=r.startsWith('rm-')?(r==='rm-nova'?'rm-nova':'remessa'):r;
  document.querySelectorAll('#side a[href]').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+nav));
  document.querySelectorAll('[data-perm]').forEach(a=>a.hidden=!can(a.dataset.perm));
- const who=$('#who');if(who)who.textContent=ME.perfil+(ME.prestador?' · '+ME.prestador:'');
+ const who=$('#who');if(who)who.textContent=ME.perfil+(ME.setor?' · '+ME.setor:'')+(ME.prestador?' · '+ME.prestador:'');
  const sy=scrollY;const act=document.activeElement?.id;
  if(!ME.hab){$('#app').innerHTML='<div class="empty" style="margin-top:40px"><h2>Acesso desabilitado</h2><p>Seu usuário foi desabilitado no Central POS. Fale com um administrador.</p></div>';return}
  if(r.startsWith('rm-')){const id=r.slice(3);$('#app').innerHTML=remEdit(id);bindRemEdit(id)}else{$('#app').innerHTML=ROUTES[r][0]();ROUTES[r][1]()}
  bindPager();
  scrollTo(0,sy);if(act==='scan')$('#scan')?.focus();
 }
-const soon=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(IS.run&&route()==='importacao')return;if(document.activeElement?.id==='iq')return;render()})};
+const soon=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(IS.run&&route()==='importacao')return;if(['iq','mvq','mvo'].includes(document.activeElement?.id))return;render()})};
 let lastHash=location.hash,guard=false;
 addEventListener('hashchange',()=>{
  if(guard){guard=false;return}
@@ -692,7 +820,7 @@ mb.onclick=()=>toggleSide();$('#sclose').onclick=()=>toggleSide(false);
 side.addEventListener('click',e=>{const g=e.target.closest('[data-grp]');if(g){g.parentElement.classList.toggle('open');return}const a=e.target.closest('a[href^="#"]');if(a){if(a.dataset.cad)UI.cad=a.dataset.cad;if(a.getAttribute('href')===location.hash)render();toggleSide(false)}});
 $('#scrim').onclick=()=>toggleSide(false);
 /* Find Action: Ctrl+Shift+A */
-const ACTIONS=[['Dashboard','painel'],['Criar Ordem de Remessa','rm-nova','rem'],['Ordem de Remessa','remessa'],['Controle de Estoque','estoque'],['Processos de Importação','importacao','imp'],['Contratante','cadastros','',{cad:'contratantes'}],['Prestador de Serviço','cadastros','',{cad:'prestadores'}],['Modelo','cadastros','',{cad:'modelos'}],['Usuário e permissões','usuarios','usr']];
+const ACTIONS=[['Dashboard','painel'],['Movimentar POS','mov','mov'],['Criar Ordem de Remessa','rm-nova','rem'],['Ordem de Remessa','remessa'],['Controle de Estoque','estoque'],['Processos de Importação','importacao','imp'],['Contratante','cadastros','',{cad:'contratantes'}],['Prestador de Serviço','cadastros','',{cad:'prestadores'}],['Modelo','cadastros','',{cad:'modelos'}],['Usuário e permissões','usuarios','usr']];
 function findAction(){
  toggleSide(false);$('#dlg').innerHTML=`<h2>Find Action</h2><input id="fai" placeholder="Tela, código de remessa ou número de série" autocomplete="off" style="margin:12px 0"><div id="fal" class="fal" role="listbox"></div><p class="note">Setas para escolher, Enter para abrir, Esc para fechar.</p>`;$('#modal').classList.add('on');
  const inp=$('#fai'),lst=$('#fal');let sel=0,items=[];
@@ -721,7 +849,7 @@ render();
  try{ME.owner=!!(await user?.isOwner());ME.admin=!!(await user?.canEdit());ME.write=await user?.can('data.write')}catch{}
  try{db=await claude.use('db')}catch{}
  if(!db){clearTimeout(tm);conn.textContent='Banco de dados indisponível nesta visualização. Abra a página logado no Claude para ver e salvar os dados.';return}
- let got=0;const keys=Object.keys(COL);const okSet=new Set();
+ let got=0;const keys=Object.keys(COL).filter(k=>k!=='movs');const okSet=new Set();
  const SORT={contratantes:'nome',prestadores:'nome',modelos:'nome',equip:'serial',rem:'k',imps:'k',usuarios:'k',acessos:'k'};
  const fail=()=>{clearTimeout(tm);conn.classList.add('on');conn.textContent='Conexão com o banco interrompida. Recarregue a página.'};
  for(const k of keys){
