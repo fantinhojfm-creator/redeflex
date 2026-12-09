@@ -127,7 +127,7 @@ kbd{font:600 11.5px Inter,sans-serif;background:#F6F6F6;border:1px solid #D4D5D5
   <div class="grp open"><button type="button" data-grp>Logística</button><div class="sub"><a href="#remessa">Ordem de Remessa</a><a href="#estoque">Controle de Estoque</a><a href="#importacao" data-perm="imp">Processos de Importação</a></div></div>
   <div class="grp"><button type="button" data-grp>Gerenciar</button><div class="sub"><a href="#cadastros" data-cad="contratantes">Contratante</a><a href="#cadastros" data-cad="prestadores">Prestador de Serviço</a><a href="#cadastros" data-cad="modelos">Modelo</a><a href="#usuarios" data-perm="usr">Usuário e permissões</a></div></div>
  </nav>
- <p class="sver">Central POS · versão 2.2</p>
+ <p class="sver">Central POS · versão 2.3</p>
 </aside>
 <div id="conn" class="on">Conectando ao banco de dados…</div>
 
@@ -156,7 +156,7 @@ a{color:var(--acc)}a>button{color:var(--ink)}summary{min-height:32px}
 </style>
 <main class="wrap" id="app"></main>
 <style>footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}footer .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;padding-block:16px}</style>
-<footer><div class="wrap"><span>Redeflex · Central POS</span><span>Logística e controle de estoque de POS</span><span>Versão 2.2</span></div></footer>
+<footer><div class="wrap"><span>Redeflex · Central POS</span><span>Logística e controle de estoque de POS</span><span>Versão 2.3</span></div></footer>
 
 <style>
 .kpi{background:linear-gradient(156deg,#AE1921 0,#6E0E13 71.4%);color:#FEFEFE;border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:18px 28px;margin-bottom:22px}
@@ -195,6 +195,51 @@ a{color:var(--acc)}a>button{color:var(--ink)}summary{min-height:32px}
 .tl{display:grid;gap:0;margin-top:10px}.tl div{border-left:3px solid var(--line);padding:6px 0 10px 14px;position:relative}.tl div::before{content:"";position:absolute;left:-7px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--rf)}
 .tl b{font-weight:600}.old{color:var(--red);font-weight:600}
 td.z{color:var(--mute)}
+/* ---- dashboard gerencial (v2.3) ---- */
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#AE1921,#d0383f);--warn:light-dark(#b77900,#e0a12a);--grid:light-dark(#ececec,#26272a)}
+.dfil{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:18px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.dfil label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);min-width:150px;flex:1}
+.dfil label.sm{flex:0 0 120px;min-width:0}
+.live{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}.live i{width:8px;height:8px;border-radius:50%;background:#2e9e4f;box-shadow:0 0 0 3px light-dark(#dff3e5,#173322)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:4px;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tc,var(--s2))}
+.tile span{font-size:13px;color:var(--mute);font-weight:500}
+.tile b{font:700 clamp(28px,3.4vw,38px)/1.05 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile small{font-size:12.5px;color:var(--mute)}
+.tile .up{color:light-dark(#1f7a3a,#58c27a);font-weight:600}.tile .dn{color:var(--red);font-weight:600}
+.tile.warn{--tc:var(--warn)}.tile.warn b{color:var(--warn)}
+.tile.click{cursor:pointer}.tile.click:hover{border-color:var(--rf)}
+.dgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:16px}
+.dgrid>.card{grid-column:span 6;min-width:0}.dgrid>.w8{grid-column:span 8}.dgrid>.w4{grid-column:span 4}.dgrid>.w12{grid-column:span 12}
+@media(max-width:980px){.dgrid>.card,.dgrid>.w8,.dgrid>.w4{grid-column:span 12}}
+.card h2{font-size:17px}.card .s{margin:4px 0 14px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:12px Inter,sans-serif;fill:var(--mute)}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair}.chart .hit+line{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:0;pointer-events:none}.chart g.col:hover line{opacity:1}
+.chart g.col:hover .hit{fill:light-dark(rgb(0 0 0/.03),rgb(255 255 255/.04))}
+.hb{display:grid;gap:9px}
+.hb .r{display:grid;grid-template-columns:minmax(96px,150px) 1fr minmax(52px,auto);gap:10px;align-items:center;font-size:13.5px}
+.hb .r>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{display:flex;gap:2px;height:14px}
+.hb .t i{display:block;height:100%;border-radius:0}.hb .t i:first-child{border-radius:4px 0 0 4px}.hb .t i:last-child{border-radius:0 4px 4px 0}.hb .t i:only-child{border-radius:0 4px 4px 0}
+.hb .v{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.hb .r.click{cursor:pointer}.hb .r.click:hover>span:first-child{color:var(--rf)}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:-6px 0 10px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.lg i.ln{height:3px;border-radius:2px;vertical-align:3px}
+.hm{border-collapse:separate;border-spacing:2px;width:100%;font-size:12.5px}
+.hm th{background:none;font-weight:600;color:var(--mute);padding:4px 6px;text-align:center;font-size:11.5px;line-height:1.25;vertical-align:bottom;min-width:62px}
+.hm th:first-child{text-align:left}
+.hm td{padding:7px 6px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;border:0}
+.hm td:first-child{text-align:left;font-weight:500;white-space:nowrap}
+.hm tbody tr{background:none!important}.hm tbody tr:hover td:first-child{color:var(--rf)}
+.hm td.z{color:var(--line)}
+#vtip{position:fixed;z-index:40;pointer-events:none;background:#1B1C1E;color:#FEFEFE;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgb(0 0 0/.25);max-width:260px;display:none}
+#vtip b{font-weight:600}
+.dsec{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 10px}
+.prev{background:light-dark(#fff3d6,#3a2e12);color:light-dark(#6b4a00,#f2cf7a);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+
 progress{width:100%;height:10px}
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
@@ -349,45 +394,131 @@ async function resolveNames(){if(!user)return;const ids=[...new Set([...document
 const uid=id=>`<span data-uid="${esc(id||'')}">${id?'…':'Importado'}</span>`;
 
 /* ---------- estado de telas ---------- */
-const UI={pd:{de:today().slice(0,8)+'01',ate:today(),ct:'',pr:'',st:'',md:''},rf:{sit:'abertas',open:1},ef:{},cad:'contratantes',it:{q:'',conf:''},mode:'add'};
+const UI={pd:{per:'30',de:'',ate:today(),ct:'',pr:'',st:'',md:''},rf:{sit:'abertas',open:1},ef:{},cad:'contratantes',it:{q:'',conf:''},mode:'add'};
 const opt=(list,v,all='Todos')=>`<option value="">${all}</option>`+list.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const ends=()=>[...names('prestadores').map(n=>'Prestador|'+n),...names('contratantes').map(n=>'Contratante|'+n)];
 const endOpts=(tipo,nome)=>{const cur=tipo&&nome?tipo+'|'+nome:'';const l=ends();if(cur&&!l.includes(cur))l.unshift(cur);return '<option value="">Selecione…</option>'+l.map(x=>{const[t,n]=x.split('|');return `<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(t)}: ${esc(n)}</option>`}).join('')};
 
 /* ===== 1. DASHBOARD ===== */
 function painel(){
- const p=UI.pd;const inR=d=>d&&d.slice(0,10)>=p.de&&d.slice(0,10)<=p.ate;
- const itensDe=(r)=>(r.itens||[]).filter(i=>!p.ct||(i.c||r.contratante)===p.ct);
- const rec=[],exp=[];
- for(const r of S.rem){if(r.status==='Recebido'&&r.para===PRINC&&inR(r.fechamento))rec.push(...itensDe(r));
-  if(r.de===PRINC&&['Em Transito','Recebido'].includes(r.status)&&inR(r.dataSaida||r.fechamento))exp.push(...itensDe(r))}
- const mods=[...new Set([...rec,...exp].map(i=>i.m||'Sem modelo'))].sort();
- const per=mods.map(m=>({m,r:rec.filter(i=>(i.m||'Sem modelo')===m).length,e:exp.filter(i=>(i.m||'Sem modelo')===m).length}));const mx=Math.max(1,...per.map(x=>x.r+x.e));
- const abertas=S.rem.filter(r=>!RM_FIM.includes(r.status)).length;
- const eqs=[...EQ.values()].filter(e=>(!p.ct||e.contratante===p.ct)&&(!ME.prestador||e.prestador===ME.prestador));
+ const p=UI.pd,sd=UI.sd;const nf=n=>Number(n||0).toLocaleString('pt-BR');
+ /* período */
+ const per=p.per||'30';if(per!=='custom'){const r=perRange(per);p.de=r[0];p.ate=r[1]}
+ const D=diasEntre(p.de,p.ate);const prev=perAnterior(p.de,p.ate);
+ const inR=(d,a=p.de,b=p.ate)=>d&&d.slice(0,10)>=a&&d.slice(0,10)<=b;
+ const okIt=(i,r)=>(!p.ct||(i.c||r.contratante)===p.ct)&&(!p.md||(i.m||eqOf(i.s)?.modelo)===p.md);
+ /* remessas: recebido no CDM e expedido do CDM, por dia */
+ const recD={},expD={};let rec=0,exp=0,recP=0,expP=0;const recM={},expM={};
+ for(const r of S.rem){const its=(r.itens||[]).filter(i=>okIt(i,r));if(!its.length)continue;
+  if(r.status==='Recebido'&&r.para===PRINC){const d=(r.fechamento||'').slice(0,10);if(inR(d)){rec+=its.length;recD[d]=(recD[d]||0)+its.length;for(const i of its){const m=i.m||'Sem modelo';recM[m]=(recM[m]||0)+1}}else if(inR(d,prev[0],prev[1]))recP+=its.length}
+  if(r.de===PRINC&&['Em Transito','Recebido'].includes(r.status)){const d=(r.dataSaida||r.fechamento||'').slice(0,10);if(inR(d)){exp+=its.length;expD[d]=(expD[d]||0)+its.length;for(const i of its){const m=i.m||'Sem modelo';expM[m]=(expM[m]||0)+1}}else if(inR(d,prev[0],prev[1]))expP+=its.length}}
+ /* movimentações internas do período */
+ const MV=movsPeriodo(p.de).filter(r=>inR(r.at)&&(!p.md||r.modelo===p.md)&&(!p.ct||eqOf(r.serial)?.contratante===p.ct));
+ const mvD={},porDest={};for(const r of MV){const d=r.at.slice(0,10);mvD[d]=(mvD[d]||0)+1;if(r.para){porDest[r.para]=(porDest[r.para]||0)+1}}
+ /* POS no CDM */
+ const eqs=[...EQ.values()].filter(e=>(!p.ct||e.contratante===p.ct)&&(!p.md||e.modelo===p.md)&&(!ME.prestador||e.prestador===ME.prestador));
+ const cdm=eqs.filter(e=>e.setor);const par=e=>(diasNo(e)??0)>=sd.dias;const nPar=cdm.filter(par).length;
+ const porSet=SETORES.map(se=>{const x=cdm.filter(e=>e.setor===se);const d=x.map(e=>diasNo(e)??0);return{se,n:x.length,par:x.filter(par).length,med:d.length?d.reduce((a,b)=>a+b,0)/d.length:0,x}});
+ const stsU=ST_INT.filter(st=>cdm.some(e=>e.stInt===st));
+ const porMod={};for(const e of cdm){const m=e.modelo||'Sem modelo';porMod[m]=(porMod[m]||0)+1}
  const porPr={};for(const e of eqs){const k=e.prestador||'Com o contratante';porPr[k]=(porPr[k]||0)+1}
- const prs=Object.entries(porPr).sort((a,b)=>b[1]-a[1]);const pmx=Math.max(1,...prs.map(x=>x[1]));
- const eqF=eqs.filter(e=>(!p.pr||(e.prestador||'Com o contratante')===p.pr)&&(!p.md||e.modelo===p.md)&&(!p.st||eqStatus(e)===p.st));
- const sts=[...new Set(eqF.map(e=>eqStatus(e)||'Sem status'))].sort();const ems=[...new Set(eqF.map(e=>e.modelo||'Sem modelo'))].sort();
- const allSt=[...new Set(eqs.map(e=>eqStatus(e)).filter(Boolean))].sort();
- return `<div class="head"><h1>Dashboard</h1></div>${painelSetores()}
- <div class="card" style="margin-bottom:18px"><h2>Operação no período</h2><p class="s">Recebimento: equipamentos de remessas recebidas no ${PRINC}. Expedição: equipamentos de remessas que saíram do ${PRINC}.</p>
- <div class="filters"><label>Contratante<select id="pct">${opt(names('contratantes'),p.ct)}</select></label><label>Período (início)<input type="date" id="pde" value="${p.de}"></label><label>Período (fim)<input type="date" id="pat" value="${p.ate}"></label></div>
- <div class="kpi"><div><b>${rec.length}</b><span>Recebimento</span><small>equipamentos</small></div><div><b>${exp.length}</b><span>Expedição</span><small>equipamentos</small></div><div><b>${abertas}</b><span>Remessas abertas</span><small>todas as datas</small></div><div><b>${EQ.size}</b><span>Equipamentos</span><small>no controle de estoque</small></div></div>
- <div class="leg"><span><i class="c1"></i>Recebimento</span><span><i class="c2"></i>Expedição</span></div>
- ${per.length?`<div class="bars">${per.map(x=>`<div class="bar"><span>${esc(x.m)}</span><div class="track"><i class="c1" style="width:${x.r/mx*100}%"></i><i class="c2" style="width:${x.e/mx*100}%"></i></div><span class="mono">${x.r} · ${x.e}</span></div>`).join('')}</div>`:'<div class="empty">Sem recebimentos ou expedições no período.</div>'}
+ const abertas=S.rem.filter(r=>!RM_FIM.includes(r.status)).length;
+ const delta=(a,b)=>{if(!b)return a?'<small>sem base no período anterior</small>':'<small>&nbsp;</small>';const v=Math.round((a-b)/b*100);return `<small><span class="${v>=0?'up':'dn'}">${v>=0?'▲':'▼'} ${Math.abs(v)}%</span> vs período anterior</small>`};
+ const perTxt={hoje:'hoje','7':'últimos 7 dias','30':'últimos 30 dias',mes:'este mês',custom:`${fd(p.de)} a ${fd(p.ate)}`}[per];
+ const mods=[...new Set([...EQ.values()].map(e=>e.modelo).filter(Boolean))].sort();
+ const lab=D.map(d=>d.slice(8,10)+'/'+d.slice(5,7));
+ const maxStCell=Math.max(1,...porSet.flatMap(s=>stsU.map(st=>s.x.filter(e=>e.stInt===st).length)));
+ const heat=n=>{if(!n)return '<td class="z">·</td>';const a=Math.round(18+82*Math.sqrt(n/maxStCell));return `<td style="background:color-mix(in srgb,var(--s2) ${a}%,var(--soft));color:${a>55?'#FEFEFE':'var(--ink)'}">${nf(n)}</td>`};
+ const pm=Object.entries(porMod).sort((a,b)=>b[1]-a[1]);
+ const modOp=[...new Set([...Object.keys(recM),...Object.keys(expM)])].sort((a,b)=>(recM[b]||0)+(expM[b]||0)-(recM[a]||0)-(expM[a]||0));
+ return `<div class="head"><h1>Dashboard</h1><span class="sp"></span><span class="live"><i></i>Ao vivo · ${esc(now().slice(11))}</span></div>
+ ${window.PREVIA?'<div class="prev"><b>Prévia</b> com dados de exemplo. Nada aqui é real e o sistema ainda não foi alterado.</div>':''}
+ <div class="dfil">
+  <label>Período<select id="pper">${[['hoje','Hoje'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['mes','Este mês'],['custom','Personalizado']].map(([v,t])=>`<option value="${v}" ${v===per?'selected':''}>${t}</option>`).join('')}</select></label>
+  ${per==='custom'?`<label class="sm">De<input type="date" id="pde" value="${p.de}"></label><label class="sm">Até<input type="date" id="pat" value="${p.ate}"></label>`:''}
+  <label>Contratante<select id="pct">${opt(names('contratantes'),p.ct)}</select></label>
+  <label>Modelo<select id="pmd">${opt(mods,p.md)}</select></label>
+  <label class="sm">Parado a partir de<select id="sdd">${[1,2,3,5,7,10,15,30].map(n=>`<option value="${n}" ${n===sd.dias?'selected':''}>${n} dia${n>1?'s':''}</option>`).join('')}</select></label>
  </div>
- <div class="cards">
- <div class="card"><h2>Posição de estoque</h2><p class="s">Onde estão os equipamentos${p.ct?' de '+esc(p.ct):''}, por prestador de serviço</p>
-  ${prs.length?`<div class="bars">${prs.map(([k,n])=>`<div class="bar" data-pr="${esc(k)}" style="cursor:pointer"><span>${esc(k)}</span><div class="track"><i class="c2" style="width:${n/pmx*100}%"></i></div><span class="mono">${n.toLocaleString('pt-BR')}</span></div>`).join('')}</div>`:'<div class="empty">Nenhum equipamento.</div>'}</div>
- <div class="card"><h2>Posição por status e modelo</h2><p class="s">Status vem da remessa em que o equipamento está</p>
-  <div class="filters"><label>Prestador<select id="ppr">${opt(prs.map(x=>x[0]),p.pr)}</select></label><label>Status<select id="pst">${opt(allSt,p.st)}</select></label><label>Modelo<select id="pmd">${opt([...new Set(eqs.map(e=>e.modelo).filter(Boolean))].sort(),p.md)}</select></label></div>
-  ${ems.length?`<div class="scroll"><table><thead><tr><th>Modelo</th>${sts.map(s=>`<th class="n">${esc(s)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${ems.map(m=>{const x=eqF.filter(e=>(e.modelo||'Sem modelo')===m);return `<tr data-md="${esc(m)}"><td>${esc(m)}</td>${sts.map(s=>`<td class="n">${x.filter(e=>(eqStatus(e)||'Sem status')===s).length.toLocaleString('pt-BR')}</td>`).join('')}<td class="n"><b>${x.length.toLocaleString('pt-BR')}</b></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nada com esses filtros.</div>'}</div>
+ <div class="tiles">
+  <div class="tile" style="--tc:var(--ink)"><span>POS no ${PRINC}</span><b>${nf(cdm.length)}</b><small>em ${porSet.filter(s=>s.n).length} setores</small></div>
+  <div class="tile" style="--tc:var(--s1)"><span>Recebidos</span><b>${nf(rec)}</b>${delta(rec,recP)}</div>
+  <div class="tile" style="--tc:var(--s2)"><span>Expedidos</span><b>${nf(exp)}</b>${delta(exp,expP)}</div>
+  <div class="tile" style="--tc:var(--mute)"><span>Movimentações internas</span><b>${nf(MV.length)}</b><small>${esc(perTxt)}</small></div>
+  <div class="tile warn click" id="tpar"><span>⚠ Parados há ${sd.dias}+ dia(s)</span><b>${nf(nPar)}</b><small>${cdm.length?Math.round(nPar/cdm.length*100):0}% dos POS no ${PRINC} · ver lista</small></div>
+  <div class="tile click" id="trem" style="--tc:var(--ink)"><span>Remessas abertas</span><b>${nf(abertas)}</b><small>todas as datas · ver lista</small></div>
+ </div>
+ <div class="dgrid">
+  <div class="card w8"><h2>Recebidos × Expedidos por dia</h2><p class="s">Equipamentos das remessas recebidas no ${PRINC} e das que saíram dele · ${esc(perTxt)}</p>
+   <div class="lg"><span><i class="ln" style="background:var(--s1)"></i>Recebidos</span><span><i class="ln" style="background:var(--s2)"></i>Expedidos</span></div>
+   <div class="chart">${lineChart(lab,[{n:'Recebidos',c:'var(--s1)',v:D.map(d=>recD[d]||0)},{n:'Expedidos',c:'var(--s2)',v:D.map(d=>expD[d]||0)}],D)}</div></div>
+  <div class="card w4"><h2>Onde estão os POS</h2><p class="s">Por setor, com os parados há ${sd.dias}+ dia(s) em destaque</p>
+   <div class="lg"><span><i style="background:var(--s2)"></i>Em dia</span><span><i style="background:var(--warn)"></i>Parados</span></div>
+   ${hbars(porSet.filter(s=>s.n).map(s=>({l:s.se,segs:[[s.n-s.par,'var(--s2)'],[s.par,'var(--warn)']],v:s.n,tip:`<b>${esc(s.se)}</b><br>${nf(s.n)} POS · ${nf(s.par)} parados<br>Média de ${s.med.toFixed(1)} dia(s) no setor`,k:'se:'+s.se})),'Nenhum POS nos setores ainda.')}</div>
+  <div class="card w12"><h2>Setor × status</h2><p class="s">Quantos POS há em cada setor, por status. Quanto mais escuro, mais POS. Clique numa linha para ver a lista.</p>
+   ${cdm.length?`<div class="scroll"><table class="hm"><thead><tr><th>Setor</th>${stsU.map(st=>`<th>${esc(st)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${porSet.map(s=>`<tr data-se="${esc(s.se)}" style="cursor:pointer"><td>${esc(s.se)}</td>${stsU.map(st=>heat(s.x.filter(e=>e.stInt===st).length)).join('')}<td><b>${s.n?nf(s.n):'·'}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhum POS nos setores ainda.</div>'}</div>
+  <div class="card w8"><h2>Movimentações internas por dia</h2><p class="s">Leituras feitas na tela Movimentar POS e entradas e saídas pelas remessas · ${esc(perTxt)}</p>
+   <div class="chart">${colChart(lab,D.map(d=>mvD[d]||0),D)}</div></div>
+  <div class="card w4"><h2>Tempo médio no setor</h2><p class="s">Dias, em média, que os POS estão parados no setor atual</p>
+   ${hbars(porSet.filter(s=>s.n).sort((a,b)=>b.med-a.med).map(s=>({l:s.se,segs:[[s.med,s.med>=sd.dias?'var(--warn)':'var(--s2)']],v:s.med,fmt:x=>x.toFixed(1)+' d',tip:`<b>${esc(s.se)}</b><br>${s.med.toFixed(1)} dia(s) em média · ${nf(s.n)} POS`,k:'se:'+s.se})),'Sem dados.')}</div>
+  <div class="card w4"><h2>Destino das movimentações</h2><p class="s">Para qual setor os POS foram · ${esc(perTxt)}</p>
+   ${hbars(Object.entries(porDest).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({l:esc(k),segs:[[n,'var(--s2)']],v:n,tip:`<b>${esc(k)}</b><br>${n} entrada(s) no setor`})),'Nenhuma movimentação no período.')}</div>
+  <div class="card w4"><h2>POS no ${PRINC} por modelo</h2><p class="s">Todos os setores</p>
+   ${hbars(pm.map(([k,n])=>({l:esc(k),segs:[[n,'var(--s2)']],v:n,tip:`<b>${esc(k)}</b><br>${nf(n)} POS · ${Math.round(n/Math.max(1,cdm.length)*100)}%`,k:'md:'+k})),'Nenhum POS nos setores ainda.')}</div>
+  <div class="card w4"><h2>Posição por prestador</h2><p class="s">Onde estão todos os equipamentos${p.ct?' de '+esc(p.ct):''}</p>
+   ${hbars(Object.entries(porPr).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({l:esc(k),segs:[[n,'var(--s2)']],v:n,tip:`<b>${esc(k)}</b><br>${nf(n)} equipamento(s)`,k:'pr:'+k})),'Nenhum equipamento.')}</div>
+  <div class="card w12"><h2>Recebidos e expedidos por modelo</h2><p class="s">Equipamentos das remessas do período · ${esc(perTxt)}</p>
+   <div class="lg"><span><i style="background:var(--s1)"></i>Recebidos</span><span><i style="background:var(--s2)"></i>Expedidos</span></div>
+   ${modOp.length?`<div class="hb">${modOp.map(m=>{const a=recM[m]||0,b=expM[m]||0,mx=Math.max(1,...modOp.map(x=>Math.max(recM[x]||0,expM[x]||0)));return `<div class="r" data-tip="<b>${esc(m)}</b><br>Recebidos: ${nf(a)}<br>Expedidos: ${nf(b)}"><span>${esc(m)}</span><div style="display:grid;gap:3px"><div class="t"><i style="width:${a/mx*100}%;background:var(--s1)"></i></div><div class="t"><i style="width:${b/mx*100}%;background:var(--s2)"></i></div></div><span class="v">${nf(a)} · ${nf(b)}</span></div>`}).join('')}</div>`:'<div class="empty">Sem recebimentos ou expedições no período.</div>'}</div>
  </div>`;
 }
-function bindPainel(){bindSetores();const p=UI.pd;const on=(id,k)=>$('#'+id).onchange=e=>{p[k]=e.target.value;render()};on('pct','ct');on('pde','de');on('pat','ate');on('ppr','pr');on('pst','st');on('pmd','md');
- document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{p.pr=b.dataset.pr;render()});
- document.querySelectorAll('tr[data-md]').forEach(tr=>tr.onclick=()=>{UI.ef={ct:p.ct,pr:p.pr,md:tr.dataset.md,st:p.st};location.hash='estoque'})}
+function perRange(per){const t=today();const back=n=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+ return per==='hoje'?[t,t]:per==='7'?[back(6),t]:per==='mes'?[t.slice(0,8)+'01',t]:[back(29),t]}
+function diasEntre(de,ate){const o=[];const d=new Date(de+'T12:00'),e=new Date(ate+'T12:00');while(d<=e&&o.length<400){o.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return o}
+function perAnterior(de,ate){const n=diasEntre(de,ate).length;const a=new Date(de+'T12:00');a.setDate(a.getDate()-n);const b=new Date(de+'T12:00');b.setDate(b.getDate()-1);return[a.toISOString().slice(0,10),b.toISOString().slice(0,10)]}
+UI.mvp={de:'',rows:[],t:0,busy:0};
+function movsPeriodo(de){const c=UI.mvp;if(!db)return c.rows;if((c.de!==de||Date.now()-c.t>60000)&&!c.busy){c.busy=1;const k=de;
+ fetchMovs({},{at:de}).then(r=>{UI.mvp={de:k,rows:r,t:Date.now(),busy:0};soon()}).catch(()=>{c.t=Date.now();c.busy=0})}
+ return c.de===de?c.rows:[]}
+const niceMax=v=>{if(v<=4)return 4;const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+function axes(W,H,L,T,B,mx,labels,R=12){const ih=H-T-B,iw=W-L-R;let g='';for(let k=0;k<=4;k++){const y=T+ih-ih*k/4;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${(mx*k/4).toLocaleString('pt-BR')}</text>`}
+ const n=labels.length,step=Math.max(1,Math.ceil(n/8));labels.forEach((l,i)=>{if(i!==n-1&&(i%step||n-1-i<step*.6))return;const x=L+(n===1?iw/2:iw*i/(n-1));g+=`<text x="${x}" y="${H-8}" text-anchor="middle">${esc(l)}</text>`});return g}
+function lineChart(labels,series,D){
+ const W=760,H=300,L=44,T=12,B=28,R=12,iw=W-L-R,ih=H-T-B,n=labels.length;const mx=niceMax(Math.max(1,...series.flatMap(s=>s.v)));
+ const X=i=>L+(n===1?iw/2:iw*i/(n-1)),Y=v=>T+ih-ih*v/mx;
+ let g=axes(W,H,L,T,B,mx,labels);
+ for(const s of series){const pts=s.v.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`);
+  g+=`<path d="M${pts.join('L')}" fill="none" stroke="${s.c}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(n<=31)s.v.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${v?3:0}" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`});
+  const li=n-1;g+=`<text x="${X(li)-6}" y="${Y(s.v[li])-8}" text-anchor="end" style="fill:var(--ink);font-weight:600">${s.v[li].toLocaleString('pt-BR')}</text>`}
+ const cw=n>1?iw/(n-1):iw;
+ labels.forEach((l,i)=>{const x=X(i);g+=`<g class="col" data-tip="<b>${esc(fd(D[i]))}</b><br>${series.map(s=>`${esc(s.n)}: ${s.v[i].toLocaleString('pt-BR')}`).join('<br>')}"><rect class="hit" x="${x-cw/2}" y="${T}" width="${cw}" height="${ih}"/><line x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}"/></g>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.n).join(' e '))} por dia">${g}</svg>`}
+function colChart(labels,vals,D){
+ const W=760,H=220,L=44,T=12,B=28,R=12,iw=W-L-R,ih=H-T-B,n=labels.length;const mx=niceMax(Math.max(1,...vals));
+ const bw=Math.max(2,Math.min(28,iw/n-4));const X=i=>L+iw*(i+.5)/n;
+ let g='';for(let k=0;k<=4;k++){const y=T+ih-ih*k/4;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${(mx*k/4).toLocaleString('pt-BR')}</text>`}
+ const step=Math.max(1,Math.ceil(n/8));labels.forEach((l,i)=>{if(i!==n-1&&(i%step||n-1-i<step*.6))return;g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(l)}</text>`});
+ vals.forEach((v,i)=>{const h=ih*v/mx,x=X(i)-bw/2,y=T+ih-h;const r=Math.min(4,h,bw/2);
+  g+=`<g class="col" data-tip="<b>${esc(fd(D[i]))}</b><br>${v.toLocaleString('pt-BR')} movimentação(ões)"><rect class="hit" x="${X(i)-iw/n/2}" y="${T}" width="${iw/n}" height="${ih}"/>${v?`<path d="M${x},${T+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${T+ih}Z" fill="var(--s2)"/>`:''}</g>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Movimentações por dia">${g}</svg>`}
+function hbars(items,vazio){if(!items.length)return `<div class="empty">${vazio}</div>`;const mx=Math.max(1e-9,...items.map(x=>x.v));
+ return `<div class="hb">${items.map(x=>`<div class="r ${x.k?'click':''}" ${x.k?`data-k="${esc(x.k)}"`:''} data-tip="${esc(x.tip||'')}"><span>${x.l}</span><div class="t">${x.segs.filter(s=>s[0]>0).map(s=>`<i style="width:${s[0]/mx*100}%;background:${s[1]}"></i>`).join('')}</div><span class="v">${x.fmt?x.fmt(x.v):x.v.toLocaleString('pt-BR')}</span></div>`).join('')}</div>`}
+function bindPainel(){const p=UI.pd,sd=UI.sd;
+ $('#pper').onchange=e=>{p.per=e.target.value;if(p.per==='custom'){const r=perRange('30');p.de=p.de||r[0];p.ate=p.ate||r[1]}render()};
+ const on=(id,k)=>{const el=$('#'+id);if(el)el.onchange=e=>{p[k]=e.target.value;render()}};on('pct','ct');on('pde','de');on('pat','ate');on('pmd','md');
+ $('#sdd').onchange=e=>{sd.dias=+e.target.value;render()};
+ $('#tpar').onclick=()=>{UI.ef={dias:String(sd.dias),md:p.md,ct:p.ct};location.hash='estoque'};$('#trem').onclick=()=>{location.hash='remessa'};
+ document.querySelectorAll('tr[data-se]').forEach(tr=>tr.onclick=()=>{UI.ef={se:tr.dataset.se,md:p.md,ct:p.ct};location.hash='estoque'});
+ document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{const[t,...v]=el.dataset.k.split(':');const val=v.join(':');UI.ef={md:p.md,ct:p.ct};
+  if(t==='se')UI.ef.se=val;if(t==='md')UI.ef={...UI.ef,md:val,se:''};if(t==='pr')UI.ef.pr=val;location.hash='estoque'});
+ resolveNames()}
+/* tooltip único para todos os gráficos */
+(()=>{const tip=document.createElement('div');tip.id='vtip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+ const show=(el,x,y)=>{const h=el.getAttribute('data-tip');if(!h){tip.style.display='none';return}tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;
+  tip.style.left=Math.min(innerWidth-w-8,x+14)+'px';tip.style.top=(y-hh-12<4?y+18:y-hh-12)+'px'};
+ document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');if(!el||!el.closest('#app')){tip.style.display='none';return}show(el,e.clientX,e.clientY)});
+ document.addEventListener('scroll',()=>tip.style.display='none',true)})();
 
 /* ===== 2. ORDEM DE REMESSA (lista) ===== */
 function remFiltered(){
@@ -750,7 +881,7 @@ async function moverUm(v){
  try{const at=now();
   await upEquip(e.serial,{setor:m.para,stInt:m.st,setorDesde:atual===m.para?(e.setorDesde||at):at,setorPor:me||'',dataUltMov:today()});
   await logMov({serial:e.serial,modelo:e.modelo||'',de:atual,para:m.para,status:m.st,ant:e.stInt||'',obs:m.obs||'',fora:!dentro,at});
-  m.rec[e.serial]=Date.now();UI.hoje.t=0;if(UI.mv.hist?.e?.serial===e.serial)UI.mv.hist=null;
+  m.rec[e.serial]=Date.now();UI.hoje.t=0;UI.mvp.t=0;if(UI.mv.hist?.e?.serial===e.serial)UI.mv.hist=null;
   res(true,`${e.serial} → ${m.para} · ${m.st}`,[e.modelo,atual?'saiu de '+atual:'',dentro?'':'exceção ao fluxo registrada'].filter(Boolean).join(' · '),e,atual);
  }catch(err){res(false,`Não foi possível gravar ${e.serial}.`,err?.code==='invalid_argument'?'Seu usuário não tem permissão para movimentar.':'Verifique a conexão e leia de novo.',e)}
 }
@@ -770,24 +901,6 @@ function bindMov(){
  const sc=$('#scan');sc.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const v=sc.value.trim();sc.value='';if(v)lerMov(v)};
  if(!document.activeElement||document.activeElement===document.body)sc.focus();
 }
-function painelSetores(){
- const sd=UI.sd,p=UI.pd;if(Date.now()-UI.hoje.t>60000)carregarHoje();
- const all=[...EQ.values()].filter(e=>e.setor&&(!p.ct||e.contratante===p.ct));const cdm=all.filter(e=>!sd.md||e.modelo===sd.md);
- const sts=ST_INT.filter(x=>cdm.some(e=>e.stInt===x));const semSt=cdm.some(e=>!e.stInt);
- const par=e=>(diasNo(e)??0)>=sd.dias;const nPar=cdm.filter(par).length;
- const H=UI.hoje.rows.filter(r=>r.para);const porSet={},porCol={};for(const r of H){porSet[r.para]=(porSet[r.para]||0)+1;porCol[r.por||'']=(porCol[r.por||'']||0)+1}
- const bars=(o,lab)=>{const a=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,12);const mx=Math.max(1,...a.map(x=>x[1]));return a.length?`<div class="bars">${a.map(([k,n])=>`<div class="bar"><span>${lab(k)}</span><div class="track"><i class="c2" style="width:${n/mx*100}%"></i></div><span class="mono">${n}</span></div>`).join('')}</div>`:'<div class="empty">Nenhuma movimentação hoje.</div>'};
- return `<div class="card" style="margin-bottom:18px"><h2>${PRINC} por setor</h2><p class="s">Onde está cada POS dentro do ${PRINC} e com que status. Atualiza sozinho a cada movimentação.</p>
- <div class="filters"><label>Modelo<select id="sdm">${opt([...new Set(all.map(e=>e.modelo).filter(Boolean))].sort(),sd.md)}</select></label><label>Alerta de POS parado (dias no setor)<input type="number" id="sdd" min="1" value="${sd.dias}"></label></div>
- <div class="kpi"><div><b>${cdm.length.toLocaleString('pt-BR')}</b><span>POS nos setores</span><small>${sd.md?esc(sd.md):'todos os modelos'}</small></div><div><b>${nPar.toLocaleString('pt-BR')}</b><span>Parados</span><small>há ${sd.dias} dia(s) ou mais</small></div><div><b>${H.length.toLocaleString('pt-BR')}</b><span>Movimentações hoje</span><small>leituras gravadas</small></div><div><b>${Object.keys(porCol).length}</b><span>Colaboradores</span><small>movimentaram hoje</small></div></div>
- <div class="scroll"><table><thead><tr><th>Setor</th>${sts.map(x=>`<th class="n">${esc(x)}</th>`).join('')}${semSt?'<th class="n">Sem status</th>':''}<th class="n">Total</th><th class="n">Parados</th></tr></thead><tbody>${SETORES.map(se=>{const x=cdm.filter(e=>e.setor===se);const np=x.filter(par).length;
-  return `<tr data-se="${esc(se)}"><td>${esc(se)}</td>${sts.map(st=>{const n=x.filter(e=>e.stInt===st).length;return `<td class="n ${n?'':'z'}">${n?n.toLocaleString('pt-BR'):'·'}</td>`}).join('')}${semSt?`<td class="n">${x.filter(e=>!e.stInt).length||'·'}</td>`:''}<td class="n"><b>${x.length.toLocaleString('pt-BR')}</b></td><td class="n">${np?`<a href="#estoque" data-par="${esc(se)}" class="old">${np}</a>`:'·'}</td></tr>`}).join('')}</tbody></table></div>
- <div class="cards" style="margin-top:18px"><div><h3 style="font-size:16px;margin-bottom:8px">Hoje, por setor de destino</h3>${bars(porSet,k=>esc(k))}</div><div><h3 style="font-size:16px;margin-bottom:8px">Hoje, por colaborador</h3>${bars(porCol,k=>k?uid(k):'Sistema (remessas)')}</div></div>
- </div>`}
-function bindSetores(){const sd=UI.sd;const m=$('#sdm');if(!m)return;m.onchange=e=>{sd.md=e.target.value;render()};$('#sdd').onchange=e=>{sd.dias=Math.max(1,+e.target.value||1);render()};
- document.querySelectorAll('tr[data-se]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('[data-par]'))return;UI.ef={se:tr.dataset.se,md:sd.md};location.hash='estoque'});
- document.querySelectorAll('[data-par]').forEach(a=>a.onclick=e=>{e.preventDefault();UI.ef={se:a.dataset.par,md:sd.md,dias:String(sd.dias)};location.hash='estoque'});resolveNames()}
-
 /* ---------- rotas ---------- */
 const ROUTES={mov:[movPOS,bindMov],usuarios:[usuarios,bindUsuarios],painel:[painel,bindPainel],remessa:[remList,bindRemList],estoque:[estoque,bindEstoque],importacao:[importacao,bindImp],cadastros:[cadastros,bindCad]};
 const route=()=>{const h=location.hash.slice(1);if(/^rm-[A-Za-z0-9-]+$/.test(h))return h;if(!h&&ME.setor&&can('mov'))return 'mov';return ROUTES[h]?h:'painel'};
